@@ -888,19 +888,19 @@ export function RootDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] px-4 py-4 text-text md:px-6">
+    <div className="min-h-screen bg-bg px-4 py-4 text-text md:px-6">
       <div className="mx-auto max-w-7xl space-y-5">
-        <header className="rounded-brand border border-[#262626] bg-[#1A1A1A] px-5 py-5 shadow-soft">
+        <header className="rounded-brand border border-line bg-raised px-5 py-5 shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-display text-2xl text-primary">Panel de control PaySync</p>
-              <p className="mt-1 text-sm text-[#B3B3B3]">Estado general de tu negocio en tiempo real</p>
-              <p className="mt-2 text-xs uppercase tracking-[0.24em] text-[#00D1FF]">
+              <p className="mt-1 text-sm text-muted">Estado general de tu negocio en tiempo real</p>
+              <p className="mt-2 text-xs uppercase tracking-[0.24em] text-primary">
                 {profile?.displayName} | ROOT
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <div className="flex flex-wrap gap-2 rounded-brand border border-[#262626] bg-[#0B0B0B] p-2">
+              <div className="flex flex-wrap gap-2 rounded-brand border border-line bg-bg p-2">
                 <SectionTab
                   label="Facturacion"
                   active={activeSection === "billing"}
@@ -921,13 +921,13 @@ export function RootDashboardPage() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="rounded-brand border border-[#00D1FF]/40 bg-[#00D1FF]/10 px-4 py-2 text-xs font-semibold text-[#00D1FF] shadow-[0_0_24px_rgba(0,209,255,0.16)] transition hover:border-[#00D1FF] hover:bg-[#00D1FF]/15"
+                className="rounded-brand border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary transition hover:border-primary hover:bg-primary/15"
               >
                 Crear centro
               </button>
               <button
                 onClick={() => void logout()}
-                className="rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary"
+                className="rounded-brand border border-neutral-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary"
               >
                 Cerrar sesion
               </button>
@@ -941,15 +941,15 @@ export function RootDashboardPage() {
             value={formatCurrency(kpis.mrr)}
             color="text-white"
             helper="(+0% este mes)"
-            accent="border-[#00D1FF]/30 shadow-[0_0_24px_rgba(0,209,255,0.08)]"
+            accent="border-primary/30 "
           />
-          <KpiCard label="Centros activos" value={kpis.active} color="text-[#00C896]" helper="Facturando este ciclo" />
-          <KpiCard label="En prueba" value={kpis.trials} color="text-[#F5A524]" helper="Todavia no abonan plan" />
-          <KpiCard label="Suspendidos" value={kpis.suspended} color="text-[#FF4D4F]" helper="Requieren revision" />
+          <KpiCard label="Centros activos" value={kpis.active} color="text-primary" helper="Facturando este ciclo" />
+          <KpiCard label="En prueba" value={kpis.trials} color="text-warning" helper="Todavia no abonan plan" />
+          <KpiCard label="Suspendidos" value={kpis.suspended} color="text-danger" helper="Requieren revision" />
           <KpiCard
             label="Ingresos en riesgo"
             value={formatCurrency(billingSnapshot.riskAmount)}
-            color="text-[#FF4D4F]"
+            color="text-danger"
             helper="Pendientes o vencidos"
           />
         </section>
@@ -957,17 +957,17 @@ export function RootDashboardPage() {
         <Panel title="Centro de control">
           {activeSection === "billing" && (
             <div className="grid gap-5">
-              <div className="rounded-brand border border-[#262626] bg-[#121212] p-4">
+              <div className="rounded-brand border border-line bg-surface p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#00D1FF]">Atencion requerida</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Atencion requerida</p>
                     <h2 className="mt-2 text-xl font-semibold text-white">Resumen de accion inmediata</h2>
                   </div>
                   <span
                     className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
                       billingSnapshot.overdueCount || billingSnapshot.dueSoonCount || billingSnapshot.riskAmount
-                        ? "border-[#F5A524]/30 bg-[#F5A524]/10 text-[#F5A524]"
-                        : "border-[#00C896]/30 bg-[#00C896]/10 text-[#00C896]"
+                        ? "border-warning/30 bg-warning/10 text-warning"
+                        : "border-primary/30 bg-primary/10 text-primary"
                     }`}
                   >
                     {billingSnapshot.overdueCount || billingSnapshot.dueSoonCount || billingSnapshot.riskAmount ? "Revisar hoy" : "Todo en orden"}
@@ -1014,16 +1014,16 @@ export function RootDashboardPage() {
                 />
               </div>
 
-              <div className="rounded-brand border border-[#262626] bg-[#121212] p-4">
+              <div className="rounded-brand border border-line bg-surface p-4">
                 <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#00D1FF]">Centros</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Centros</p>
                     <h3 className="mt-2 text-xl font-semibold text-white">Vista operativa de cobro</h3>
-                    <p className="mt-1 text-sm text-[#B3B3B3]">Prioriza vencidos, revisa proximos vencimientos y actua rapido.</p>
+                    <p className="mt-1 text-sm text-muted">Prioriza vencidos, revisa proximos vencimientos y actua rapido.</p>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-brand border border-[#262626] bg-[#0B0B0B]">
+                <div className="overflow-x-auto rounded-brand border border-line bg-bg">
                   <table className="root-centers-table min-w-full text-sm">
                     <thead className="text-left text-muted">
                       <tr>
@@ -1055,15 +1055,15 @@ export function RootDashboardPage() {
                           const mailUrl = buildOwnerMailLink(academy, amount, planLabel);
                           const dueTone =
                             billing.status === "overdue"
-                              ? "text-[#FF4D4F]"
+                              ? "text-danger"
                               : billing.status === "pending" && daysUntilDue !== null && daysUntilDue <= 3
-                                ? "text-[#F5A524]"
+                                ? "text-warning"
                                 : billing.status === "paid"
-                                  ? "text-[#00C896]"
+                                  ? "text-primary"
                                   : "text-white";
 
                           return (
-                            <tr key={`billing-${academy.id}`} className="border-t border-slate-800 align-top">
+                            <tr key={`billing-${academy.id}`} className="border-t border-neutral-800 align-top">
                               <td className="px-4 py-4">
                                 <div className="grid gap-1">
                                   <p className="font-semibold text-text">{academy.name}</p>
@@ -1105,7 +1105,7 @@ export function RootDashboardPage() {
                               </td>
                               <td className="px-4 py-4">
                                 <div className="grid gap-1">
-                                  <p className="text-base font-semibold text-[#00C896]">{formatCurrency(amount)}</p>
+                                  <p className="text-base font-semibold text-primary">{formatCurrency(amount)}</p>
                                   <p className="text-xs text-muted">Ingreso mensual del centro</p>
                                 </div>
                               </td>
@@ -1128,7 +1128,7 @@ export function RootDashboardPage() {
                                       )
                                     }
                                     disabled={billing.status === "trial" || billing.status === "suspended"}
-                                    className="rounded-brand border border-slate-600 bg-surface px-3 py-2 text-xs font-semibold text-text outline-none focus:border-primary disabled:opacity-40"
+                                    className="rounded-brand border border-neutral-600 bg-surface px-3 py-2 text-xs font-semibold text-text outline-none focus:border-primary disabled:opacity-40"
                                   >
                                     <option value="" disabled>
                                       Estado de cobro
@@ -1139,7 +1139,7 @@ export function RootDashboardPage() {
                                   </select>
                                   <a
                                     href={mailUrl}
-                                    className="rounded-brand border border-slate-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary"
+                                    className="rounded-brand border border-neutral-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary"
                                   >
                                     Enviar recordatorio
                                   </a>
@@ -1166,7 +1166,7 @@ export function RootDashboardPage() {
 
               <div className="grid gap-3 md:grid-cols-3">
                 {planBreakdown.map((item) => (
-                  <div key={item.plan} className="rounded-brand border border-[#262626] bg-[#121212] p-4">
+                  <div key={item.plan} className="rounded-brand border border-line bg-surface p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-text">{getPlanLabel(platformConfig, item.plan)}</p>
@@ -1184,7 +1184,7 @@ export function RootDashboardPage() {
 
           {activeSection === "settings" && (
             <form onSubmit={(event) => void handleSavePlatformConfig(event)} className="grid gap-4 text-sm">
-              <div className="rounded-brand border border-slate-700 bg-bg p-4">
+              <div className="rounded-brand border border-neutral-700 bg-bg p-4">
                 <p className="text-xs uppercase tracking-wide text-muted">Duracion del trial</p>
                 <div className="mt-3 grid gap-2">
                   <Input
@@ -1206,7 +1206,7 @@ export function RootDashboardPage() {
                   <div
                     key={plan}
                     className={`plan-config-item rounded-brand border bg-bg p-4 transition ${
-                      isOpen ? "border-primary/50" : "border-slate-700"
+                      isOpen ? "border-primary/50" : "border-neutral-700"
                     }`}
                   >
                     <button
@@ -1292,7 +1292,7 @@ export function RootDashboardPage() {
 
               <button
                 disabled={savingConfig}
-                className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg transition hover:brightness-110 disabled:opacity-70"
+                className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg transition hover:bg-secondary disabled:opacity-70"
               >
                 {savingConfig ? "Guardando..." : "Guardar configuracion"}
               </button>
@@ -1330,7 +1330,7 @@ export function RootDashboardPage() {
                   options={["trial", "active", "suspended"]}
                   formatter={formatMembershipStatus}
                 />
-                <div className="rounded-brand border border-slate-700 bg-bg p-3">
+                <div className="rounded-brand border border-neutral-700 bg-bg p-3">
                   <p className="text-xs uppercase tracking-wide text-muted">Abono estimado</p>
                   <p className="mt-1 text-lg font-semibold text-secondary">${getPlanPrice(platformConfig, editState.plan)}/mes</p>
                   <p className="mt-1 text-xs text-muted">
@@ -1345,14 +1345,14 @@ export function RootDashboardPage() {
                       setEditState(null);
                       setActiveSection("billing");
                     }}
-                    className="rounded-brand border border-slate-600 px-3 py-2 text-muted"
+                    className="rounded-brand border border-neutral-600 px-3 py-2 text-muted"
                   >
                     Cancelar
                   </button>
                 </div>
               </form>
             ) : (
-              <div className="rounded-brand border border-dashed border-slate-700 bg-bg p-6 text-sm text-muted">
+              <div className="rounded-brand border border-dashed border-neutral-700 bg-bg p-6 text-sm text-muted">
                 Elegi un centro desde la tabla y toca `Editar` para trabajar aca.
               </div>
             ))}
@@ -1360,7 +1360,7 @@ export function RootDashboardPage() {
 
         <div className="grid gap-4">
           <Panel title="Centros">
-            <div className="mb-4 grid gap-3 rounded-brand border border-slate-700 bg-bg p-4 sm:grid-cols-3">
+            <div className="mb-4 grid gap-3 rounded-brand border border-neutral-700 bg-bg p-4 sm:grid-cols-3">
               <MetricInline label="Total" value={academies.length} tone="success" helper="Base total de centros" />
               <MetricInline
                 label="En prueba"
@@ -1381,7 +1381,7 @@ export function RootDashboardPage() {
               />
             </div>
 
-            <div className="overflow-x-auto rounded-brand border border-slate-700 bg-bg">
+            <div className="overflow-x-auto rounded-brand border border-neutral-700 bg-bg">
               <table className="root-centers-table min-w-full text-sm">
                 <thead className="text-left text-muted">
                   <tr>
@@ -1415,7 +1415,7 @@ export function RootDashboardPage() {
                       const trialSummary = getTrialSummary(academy, platformConfig.trialDurationDays);
 
                       return (
-                        <tr key={academy.id} className="border-t border-slate-800 align-top">
+                        <tr key={academy.id} className="border-t border-neutral-800 align-top">
                           <td className="px-4 py-4">
                             <div className="grid gap-1">
                               <p className="font-semibold text-text">{academy.name}</p>
@@ -1471,13 +1471,13 @@ export function RootDashboardPage() {
                                     setActiveSection("edit");
                                   }
                                 }
-                                className="rounded-brand border border-slate-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary"
+                                className="rounded-brand border border-neutral-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary"
                               >
                                 Editar
                               </button>
                               <button
                                 onClick={() => void handleToggleAcademyStatus(academy)}
-                                className="rounded-brand border border-slate-600 px-3 py-2 text-xs font-semibold text-muted hover:border-warning hover:text-warning"
+                                className="rounded-brand border border-neutral-600 px-3 py-2 text-xs font-semibold text-muted hover:border-warning hover:text-warning"
                               >
                                 {academy.status === "suspended" ? "Habilitar" : "Suspender"}
                               </button>
@@ -1501,12 +1501,12 @@ export function RootDashboardPage() {
         </div>
 
         {isCreateModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
             <div
               role="dialog"
               aria-modal="true"
               aria-labelledby="create-academy-modal-title"
-              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
             >
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
@@ -1520,7 +1520,7 @@ export function RootDashboardPage() {
                 <button
                   type="button"
                   onClick={closeCreateModal}
-                  className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+                  className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
                 >
                   Cerrar
                 </button>
@@ -1539,7 +1539,7 @@ export function RootDashboardPage() {
                   options={["basic", "pro", "premium"]}
                   formatter={(value) => getPlanLabel(platformConfig, value as AcademyPlan)}
                 />
-                <div className="rounded-brand border border-slate-700 bg-bg p-3">
+                <div className="rounded-brand border border-neutral-700 bg-bg p-3">
                   <p className="text-xs uppercase tracking-wide text-muted">Abono del plan</p>
                   <p className="mt-1 text-lg font-semibold text-secondary">${getPlanPrice(platformConfig, form.plan)}/mes</p>
                   <p className="mt-1 text-xs text-muted">
@@ -1582,13 +1582,13 @@ export function RootDashboardPage() {
                   <button
                     type="button"
                     onClick={closeCreateModal}
-                    className="rounded-brand border border-slate-600 px-3 py-2 text-muted"
+                    className="rounded-brand border border-neutral-600 px-3 py-2 text-muted"
                   >
                     Cancelar
                   </button>
                   <button
                     disabled={submitting}
-                    className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg transition hover:brightness-110 disabled:opacity-70"
+                    className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg transition hover:bg-secondary disabled:opacity-70"
                   >
                     {submitting ? "Creando..." : "Crear centro"}
                   </button>
@@ -1616,10 +1616,10 @@ function KpiCard({
   accent?: string;
 }) {
   return (
-    <div className={`rounded-brand border border-[#262626] bg-[#1A1A1A] p-5 shadow-soft ${accent}`}>
-      <p className="text-xs uppercase tracking-wide text-[#B3B3B3]">{label}</p>
+    <div className={`rounded-brand border border-line bg-raised p-5 shadow-soft ${accent}`}>
+      <p className="text-xs uppercase tracking-wide text-muted">{label}</p>
       <p className={`mt-3 font-display text-3xl ${color}`}>{value}</p>
-      {helper ? <p className="mt-2 text-xs text-[#B3B3B3]">{helper}</p> : null}
+      {helper ? <p className="mt-2 text-xs text-muted">{helper}</p> : null}
     </div>
   );
 }
@@ -1636,16 +1636,16 @@ function MetricInline({
   tone: "success" | "warning" | "danger";
 }) {
   const toneStyles = {
-    success: "text-[#00C896]",
-    warning: "text-[#F5A524]",
-    danger: "text-[#FF4D4F]"
+    success: "text-primary",
+    warning: "text-warning",
+    danger: "text-danger"
   } satisfies Record<typeof tone, string>;
 
   return (
-    <div className="rounded-brand border border-[#262626] bg-[#1A1A1A] px-5 py-4">
-      <p className="text-xs uppercase tracking-wide text-[#B3B3B3]">{label}</p>
+    <div className="rounded-brand border border-line bg-raised px-5 py-4">
+      <p className="text-xs uppercase tracking-wide text-muted">{label}</p>
       <p className={`mt-3 text-3xl font-semibold ${toneStyles[tone]}`}>{value}</p>
-      {helper ? <p className="mt-2 text-xs text-[#B3B3B3]">{helper}</p> : null}
+      {helper ? <p className="mt-2 text-xs text-muted">{helper}</p> : null}
     </div>
   );
 }
@@ -1660,15 +1660,15 @@ function AlertCard({
   tone: "success" | "warning" | "danger";
 }) {
   const toneStyles = {
-    success: "border-[#00C896]/25 bg-[#00C896]/8 text-[#00C896]",
-    warning: "border-[#F5A524]/25 bg-[#F5A524]/8 text-[#F5A524]",
-    danger: "border-[#FF4D4F]/25 bg-[#FF4D4F]/8 text-[#FF4D4F]"
+    success: "border-primary/25 bg-primary/10 text-primary",
+    warning: "border-warning/25 bg-warning/8 text-warning",
+    danger: "border-danger/25 bg-danger/8 text-danger"
   } satisfies Record<typeof tone, string>;
 
   return (
     <div className={`rounded-brand border p-4 ${toneStyles[tone]}`}>
       <p className="text-sm font-semibold">{title}</p>
-      <p className="mt-2 text-xs text-[#B3B3B3]">{detail}</p>
+      <p className="mt-2 text-xs text-muted">{detail}</p>
     </div>
   );
 }
@@ -1685,7 +1685,7 @@ function Badge({
     success: "border-secondary/30 bg-secondary/10 text-secondary",
     warning: "border-warning/30 bg-warning/10 text-warning",
     danger: "border-danger/30 bg-danger/10 text-danger",
-    neutral: "border-slate-600 bg-slate-800/60 text-slate-200"
+    neutral: "border-neutral-600 bg-neutral-800/60 text-neutral-200"
   } satisfies Record<typeof tone, string>;
 
   return (
@@ -1714,7 +1714,7 @@ function SectionTab({
       className={`rounded-brand px-3 py-2 text-xs font-semibold transition ${
         active
           ? "bg-primary text-bg"
-          : "border border-slate-600 text-muted hover:border-[#00D1FF] hover:text-[#00D1FF]"
+          : "border border-neutral-600 text-muted hover:border-primary hover:text-primary"
       } disabled:cursor-not-allowed disabled:opacity-40`}
     >
       {label}
@@ -1742,7 +1742,7 @@ function Input({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="w-full rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
         required={required && label !== "Password temporal (opcional)"}
       />
     </label>
@@ -1768,7 +1768,7 @@ function Select({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="w-full rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
       >
         {options.map((option) => (
           <option key={option} value={option}>

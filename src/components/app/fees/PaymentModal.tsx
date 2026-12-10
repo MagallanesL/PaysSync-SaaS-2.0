@@ -36,12 +36,12 @@ export function PaymentModal({
   if (!isOpen || !fee) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="fee-modal-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -55,14 +55,14 @@ export function PaymentModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+            className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
           >
             Cerrar
           </button>
         </div>
 
         <form onSubmit={onSubmit} className="grid gap-3 text-sm">
-          <div className="grid gap-3 rounded-brand border border-slate-700 bg-bg p-3 md:grid-cols-4">
+          <div className="grid gap-3 rounded-brand border border-neutral-700 bg-bg p-3 md:grid-cols-4">
             <Info label="Total" value={`$${fee.totalAmount}`} />
             <Info label="Pagado" value={`$${fee.amountPaid}`} />
             <Info label="Saldo" value={`$${fee.balance}`} />
@@ -76,7 +76,7 @@ export function PaymentModal({
             <select
               value={form.paymentMethod}
               onChange={(event) => onFormChange({ ...form, paymentMethod: event.target.value as PaymentMethod })}
-              className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+              className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
             >
               <option value="cash">{formatPaymentMethod("cash")}</option>
               <option value="transfer">{formatPaymentMethod("transfer")}</option>
@@ -88,7 +88,7 @@ export function PaymentModal({
           {formError ? <p className="text-xs text-danger">{formError}</p> : null}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-brand border border-slate-600 px-3 py-2 text-muted">
+            <button type="button" onClick={onClose} className="rounded-brand border border-neutral-600 px-3 py-2 text-muted">
               Cancelar
             </button>
             <button disabled={!canWrite || isPreviewMode} className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg disabled:opacity-40">

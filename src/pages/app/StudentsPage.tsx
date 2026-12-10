@@ -444,12 +444,12 @@ export function StudentsPage() {
     <meta charset="UTF-8" />
     <title>Listado de alumnos</title>
     <style>
-      body { font-family: Arial, sans-serif; margin: 24px; color: #0f172a; }
+      body { font-family: Arial, sans-serif; margin: 24px; color: #171917; }
       h1 { margin: 0 0 8px; font-size: 22px; }
-      p { margin: 0 0 16px; color: #475569; font-size: 12px; }
+      p { margin: 0 0 16px; color: #515851; font-size: 12px; }
       table { width: 100%; border-collapse: collapse; font-size: 12px; }
-      th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; vertical-align: top; }
-      th { background: #e2e8f0; }
+      th, td { border: 1px solid #ced2cd; padding: 8px; text-align: left; vertical-align: top; }
+      th { background: #eceeea; }
       @media print { body { margin: 12px; } }
     </style>
   </head>
@@ -467,7 +467,7 @@ export function StudentsPage() {
         </tr>
       </thead>
       <tbody>
-        ${tableRows || '<tr><td colspan="5">No hay alumnos para exportar.</td></tr>'}
+       ${tableRows || '<tr><td colspan="5">No hay alumnos para exportar.</td></tr>'}
       </tbody>
     </table>
   </body>
@@ -498,7 +498,7 @@ export function StudentsPage() {
               type="button"
               onClick={handleExportExcel}
               disabled={!hasStudents}
-              className="rounded-brand border border-slate-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+              className="rounded-brand border border-neutral-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary disabled:opacity-40"
             >
               Exportar Excel
             </button>
@@ -506,7 +506,7 @@ export function StudentsPage() {
               type="button"
               onClick={handleExportPdf}
               disabled={!hasStudents}
-              className="rounded-brand border border-slate-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+              className="rounded-brand border border-neutral-600 px-3 py-2 text-xs font-semibold text-muted hover:border-primary hover:text-primary disabled:opacity-40"
             >
               Exportar PDF
             </button>
@@ -524,7 +524,7 @@ export function StudentsPage() {
         {notice ? <p role="status" className="mb-4 rounded-brand border border-secondary/30 bg-secondary/10 p-3 text-sm text-secondary">{notice} <Link to="/app/fees" className="underline">Ver cuotas →</Link></p> : null}
         {loading ? <p role="status" className="mb-4 text-sm text-muted">Cargando alumnos…</p> : null}
         {loadError ? <p role="alert" className="mb-4 text-sm text-danger">No pudimos cargar los alumnos. Revisá tu conexión y recargá la página.</p> : null}
-        <div className="mb-3 rounded-brand border border-primary/30 bg-primary/10 p-3 shadow-[0_0_0_1px_rgba(0,209,255,0.08)]">
+        <div className="mb-3 rounded-brand border border-primary/30 bg-primary/10 p-3">
           <label htmlFor="student-search" className="mb-2 block text-sm font-medium text-primary">Buscar por nombre del alumno</label>
           <input
             type="search"
@@ -532,7 +532,7 @@ export function StudentsPage() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar alumno por nombre y apellido"
-            className="w-full rounded-brand border border-primary/40 bg-surface px-3 py-2 text-sm text-text outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-brand border border-primary/40 bg-surface px-3 py-2 text-sm text-text outline-none placeholder:text-neutral-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <p className="mb-3 text-xs text-muted">
@@ -544,7 +544,7 @@ export function StudentsPage() {
               {filteredStudents.map((student) => (
                 <article
                   key={student.id}
-                  className={`rounded-brand border border-slate-800 bg-bg p-4 ${student.status === "inactive" ? "opacity-80" : ""}`}
+                  className={`rounded-brand border border-neutral-800 bg-bg p-4 ${student.status === "inactive" ? "opacity-80" : ""}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -579,7 +579,7 @@ export function StudentsPage() {
                       type="button"
                       disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                       onClick={() => onEdit(student)}
-                      className="w-full rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+                      className="w-full rounded-brand border border-neutral-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                     >
                       Editar
                     </button>
@@ -605,7 +605,7 @@ export function StudentsPage() {
                 </thead>
                 <tbody>
                   {filteredStudents.map((student) => (
-                    <tr key={student.id} className={`border-t border-slate-800 ${student.status === "inactive" ? "opacity-80" : ""}`}>
+                    <tr key={student.id} className={`border-t border-neutral-800 ${student.status === "inactive" ? "opacity-80" : ""}`}>
                       <td className="px-3 py-3">{student.fullName}</td>
                       <td className="px-3 py-3 text-muted">{student.dni || "-"}</td>
                       <td className="px-3 py-3 text-muted">{formatAgeLabel(student.birthDate)}</td>
@@ -646,7 +646,7 @@ export function StudentsPage() {
                           type="button"
                           disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                           onClick={() => onEdit(student)}
-                          className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+                          className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                         >
                           Editar
                         </button>
@@ -671,12 +671,12 @@ export function StudentsPage() {
       </Panel>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="student-modal-title"
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
@@ -690,7 +690,7 @@ export function StudentsPage() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+                className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
               >
                 Cerrar
               </button>
@@ -707,14 +707,14 @@ export function StudentsPage() {
                 <Field label="Teléfono (opcional)" type="tel" required={false} value={form.phone} onChange={(value) => setForm((prev) => ({ ...prev, phone: value }))} />
               </div>
 
-              <details className="rounded-brand border border-slate-700 p-3">
+              <details className="rounded-brand border border-neutral-700 p-3">
                 <summary className="cursor-pointer text-sm text-primary">Más datos del alumno (opcional)</summary>
                 <div className="mt-4 grid gap-4">
                 <Field label="DNI (opcional)" required={false} value={form.dni} onChange={(value) => setForm((prev) => ({ ...prev, dni: value }))} />
                 <div className="grid gap-3 md:grid-cols-2">
                   <label className="grid gap-1">
                     Fecha de nacimiento
-                    <div className="flex items-center gap-3 rounded-brand border border-slate-600 bg-bg px-3 py-2">
+                    <div className="flex items-center gap-3 rounded-brand border border-neutral-600 bg-bg px-3 py-2">
                       <input
                         type="date"
                         value={form.birthDate}
@@ -755,7 +755,7 @@ export function StudentsPage() {
 
               <SectionTitle title="¿Qué actividades realiza?" />
               <p className="-mt-2 text-xs text-muted">Elegí una o más. Sus cuotas se generan cuando entrás a Cuotas y cobros.</p>
-              <div className="grid gap-2 rounded-brand border border-slate-700 bg-bg p-3">
+              <div className="grid gap-2 rounded-brand border border-neutral-700 bg-bg p-3">
                 {disciplines.filter((discipline) => discipline.active).length > 0 ? (
                   disciplines
                     .filter((discipline) => discipline.active)
@@ -798,7 +798,7 @@ export function StudentsPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-brand border border-slate-600 px-3 py-2 text-muted"
+                  className="rounded-brand border border-neutral-600 px-3 py-2 text-muted"
                 >
                   Cancelar
                 </button>
@@ -819,7 +819,7 @@ export function StudentsPage() {
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-brand border border-dashed border-slate-700 bg-bg/70 px-5 py-10 text-center">
+    <div className="rounded-brand border border-dashed border-neutral-700 bg-bg/70 px-5 py-10 text-center">
       <p className="font-display text-lg text-text">{title}</p>
       <p className="mx-auto mt-2 max-w-2xl text-sm text-muted">{description}</p>
     </div>
@@ -843,7 +843,7 @@ function MobileInfo({ label, value, href }: { label: string; value: string; href
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <div className="border-t border-slate-700 pt-4 first:border-t-0 first:pt-0">
+    <div className="border-t border-neutral-700 pt-4 first:border-t-0 first:pt-0">
       <p className="text-xs uppercase tracking-wide text-muted">{title}</p>
     </div>
   );
@@ -869,7 +869,7 @@ function Field({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
         required={required}
       />
     </label>
@@ -895,7 +895,7 @@ function TextArea({
         onChange={(e) => onChange(e.target.value)}
         rows={3}
         placeholder={placeholder}
-        className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
       />
     </label>
   );

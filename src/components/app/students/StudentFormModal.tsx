@@ -49,12 +49,12 @@ export function StudentFormModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="student-modal-title"
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -68,7 +68,7 @@ export function StudentFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+            className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
           >
             Cerrar
           </button>
@@ -76,14 +76,14 @@ export function StudentFormModal({
 
         <form onSubmit={onSubmit} className="grid gap-4 text-sm">
           <SectionTitle title="Asignacion de disciplina" />
-          <div className="rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#0B0F1A] p-3">
+          <div className="rounded-brand border border-line bg-bg p-3">
             <p className="text-xs uppercase tracking-wide text-primary">Alta con impacto inmediato</p>
             <p className="mt-2 text-sm text-muted">Se generara automaticamente la cuota del mes actual.</p>
           </div>
-          <div className="grid gap-2 rounded-brand border border-slate-700 bg-bg p-3">
+          <div className="grid gap-2 rounded-brand border border-neutral-700 bg-bg p-3">
             {disciplines.length > 0 ? (
               disciplines.map((discipline) => (
-                <label key={discipline.id} className="rounded-brand border border-slate-800 bg-[#0B0F1A] p-3 text-sm text-muted transition hover:border-primary/40">
+                <label key={discipline.id} className="rounded-brand border border-neutral-800 bg-bg p-3 text-sm text-muted transition hover:border-primary/40">
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block font-medium text-text">{discipline.name}</span>
@@ -133,21 +133,21 @@ export function StudentFormModal({
           <div className="grid gap-3 md:grid-cols-2">
             <Field label="Telefono principal" required={false} value={form.phone} onChange={(value) => onFormChange({ ...form, phone: value })} />
             {editingId ? (
-              <div className="rounded-brand border border-slate-700 bg-bg px-3 py-2">
+              <div className="rounded-brand border border-neutral-700 bg-bg px-3 py-2">
                 <p className="text-xs uppercase text-muted">Estado actual</p>
                 <p className="mt-1 text-sm font-semibold text-secondary">
                   {formatMembershipStatus(currentStudentStatus ?? "active")}
                 </p>
               </div>
             ) : (
-              <div className="rounded-brand border border-slate-700 bg-bg px-3 py-2">
+              <div className="rounded-brand border border-neutral-700 bg-bg px-3 py-2">
                 <p className="text-xs uppercase text-muted">Alta operativa</p>
                 <p className="mt-1 text-sm text-text">Carga un contacto basico y luego asigna disciplina.</p>
               </div>
             )}
           </div>
 
-          <div className="rounded-brand border border-slate-700 bg-bg">
+          <div className="rounded-brand border border-neutral-700 bg-bg">
             <button
               type="button"
               onClick={onToggleAdditionalData}
@@ -157,7 +157,7 @@ export function StudentFormModal({
               <span className="text-xs text-primary">{showAdditionalData ? "Ocultar" : "Mostrar"}</span>
             </button>
             {showAdditionalData ? (
-              <div className="grid gap-4 border-t border-slate-700 px-3 py-3">
+              <div className="grid gap-4 border-t border-neutral-700 px-3 py-3">
                 <SectionTitle title="Datos secundarios" />
                 <div className="grid gap-3 md:grid-cols-2">
                   <Field label="Contacto de urgencia" required={false} value={form.emergencyContactName} onChange={(value) => onFormChange({ ...form, emergencyContactName: value })} />
@@ -177,7 +177,7 @@ export function StudentFormModal({
           {error && <p className="text-xs text-danger">{error}</p>}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="rounded-brand border border-slate-600 px-3 py-2 text-muted">
+            <button type="button" onClick={onClose} className="rounded-brand border border-neutral-600 px-3 py-2 text-muted">
               Cancelar
             </button>
             <button disabled={!canWrite || isPreviewMode} className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg disabled:opacity-40">

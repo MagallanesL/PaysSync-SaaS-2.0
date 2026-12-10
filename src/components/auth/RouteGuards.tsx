@@ -6,7 +6,7 @@ import { SubscriptionGatePage } from "../../pages/SubscriptionGatePage";
 function FullScreenLoader() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg text-text">
-      <div className="rounded-brand border border-slate-700/70 bg-surface px-6 py-4 text-sm text-muted">
+      <div className="rounded-brand border border-neutral-700/70 bg-surface px-6 py-4 text-sm text-muted">
         Cargando PaySync...
       </div>
     </div>

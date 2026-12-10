@@ -184,7 +184,7 @@ export function PaymentsPage() {
           </thead>
           <tbody>
             {urgentFees.map((fee) => (
-              <tr key={fee.id} className="border-t border-slate-800">
+              <tr key={fee.id} className="border-t border-neutral-800">
                 <td className="px-3 py-3">
                   <PriorityBadge daysLeft={fee.daysLeft} daysOverdue={fee.daysOverdue} />
                 </td>

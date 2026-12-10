@@ -112,18 +112,18 @@ export function AppShell() {
   }, [academyAccess, academyInfo]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0B0F1A] text-[#F5F7FB]">
+    <div className="min-h-screen overflow-x-hidden bg-bg text-text">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-brand focus:bg-primary focus:p-3 focus:text-bg">Ir al contenido</a>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-3 py-3 sm:px-4 md:gap-4 md:px-6 md:py-4 md:flex-row">
-        <aside className="rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#121A2B] p-3 shadow-soft md:w-64 md:shrink-0 md:p-4">
+        <aside className="rounded-brand border border-line bg-surface p-3 shadow-soft md:w-64 md:shrink-0 md:p-4">
           <div className="flex items-center justify-between gap-3 md:block">
             <div className="min-w-0">
-              <p className="font-display text-lg text-[#00D1FF] md:text-xl">PaySync</p>
-              <p className="mt-1 truncate text-[11px] text-[#9FB0D0] md:text-xs">{membership?.academyName ?? "Centro"}</p>
+              <p className="font-display text-lg text-primary md:text-xl">PaySync</p>
+              <p className="mt-1 truncate text-[11px] text-muted md:text-xs">{membership?.academyName ?? "Centro"}</p>
             </div>
             <button
               onClick={() => void logout()}
-              className="rounded-brand border border-[rgba(0,209,255,0.15)] px-3 py-2 text-[11px] text-[#9FB0D0] transition hover:border-[#00D1FF] hover:text-[#00D1FF] md:hidden"
+              className="rounded-brand border border-line px-3 py-2 text-[11px] text-muted transition hover:border-primary hover:text-primary md:hidden"
             >
               Salir
             </button>
@@ -137,14 +137,14 @@ export function AppShell() {
                 className={({ isActive }) =>
                   `flex min-h-[44px] items-center justify-center rounded-brand border px-3 py-2 text-center text-sm transition md:justify-start md:text-left ${
                     isActive
-                      ? "border-[rgba(0,209,255,0.28)] bg-[rgba(0,209,255,0.12)] text-[#00D1FF] shadow-[0_0_18px_rgba(0,209,255,0.12)]"
-                      : "border-transparent text-[#9FB0D0] hover:border-[rgba(0,209,255,0.12)] hover:bg-[rgba(255,255,255,0.03)] hover:text-[#F5F7FB]"
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-transparent text-muted hover:border-line hover:bg-raised hover:text-text"
                   }`
                 }
               >
                 <span>
                   <span className="block font-medium">{item.label}</span>
-                  <span className="mt-1 hidden text-xs text-[#9FB0D0] md:block">{item.detail}</span>
+                  <span className="mt-1 hidden text-xs text-muted md:block">{item.detail}</span>
                 </span>
               </NavLink>
             ))}
@@ -152,11 +152,11 @@ export function AppShell() {
         </aside>
 
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
-          <header className="mb-3 flex flex-col gap-3 rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#121A2B] px-4 py-3 shadow-soft sm:flex-row sm:items-center sm:justify-between md:mb-4">
+          <header className="mb-3 flex flex-col gap-3 rounded-brand border border-line bg-surface px-4 py-3 shadow-soft sm:flex-row sm:items-center sm:justify-between md:mb-4">
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-[0.24em] text-[#9FB0D0]">{membership?.academyName ?? "Centro"}</p>
-              <p className="mt-1 text-sm break-words text-[#F5F7FB]">
-                {profile?.displayName} | <span className="uppercase text-[#00D1FF]">{formatAcademyRole(membership?.role ?? "viewer")}</span>
+              <p className="text-xs uppercase tracking-[0.24em] text-muted">{membership?.academyName ?? "Centro"}</p>
+              <p className="mt-1 text-sm break-words text-text">
+                {profile?.displayName} | <span className="uppercase text-primary">{formatAcademyRole(membership?.role ?? "viewer")}</span>
               </p>
               {subscriptionBadge ? (
                 <div title={subscriptionBadge.detail} className={`mt-2 inline-flex max-w-full rounded-brand border px-3 py-1 text-left ${subscriptionBadge.className}`}>
@@ -166,12 +166,12 @@ export function AppShell() {
             </div>
             <button
               onClick={() => void logout()}
-              className="hidden rounded-brand border border-[rgba(0,209,255,0.15)] px-3 py-2 text-xs text-[#9FB0D0] transition hover:border-[#00D1FF] hover:text-[#00D1FF] sm:w-auto md:inline-flex"
+              className="hidden rounded-brand border border-line px-3 py-2 text-xs text-muted transition hover:border-primary hover:text-primary sm:w-auto md:inline-flex"
             >
               Cerrar sesión
             </button>
           </header>
-          {membership?.role === "viewer" ? <p role="status" className="mb-4 rounded-brand border border-slate-700 px-4 py-3 text-sm text-muted">Tu acceso es de solo lectura. Podés consultar los datos; para cambiarlos, pedile ayuda al administrador del centro.</p> : null}
+          {membership?.role === "viewer" ? <p role="status" className="mb-4 rounded-brand border border-neutral-700 px-4 py-3 text-sm text-muted">Tu acceso es de solo lectura. Podés consultar los datos; para cambiarlos, pedile ayuda al administrador del centro.</p> : null}
           <Outlet />
         </main>
       </div>

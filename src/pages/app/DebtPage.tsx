@@ -220,7 +220,7 @@ export function DebtPage() {
           </thead>
           <tbody>
             {trackingRows.map((row) => (
-              <tr key={row.id} className="border-t border-slate-800">
+              <tr key={row.id} className="border-t border-neutral-800">
                 <td className="px-3 py-3">
                   <PriorityBadge daysLeft={row.daysLeft} daysOverdue={row.daysOverdue} />
                 </td>
@@ -278,7 +278,7 @@ export function DebtPage() {
 
 function Summary({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
-    <div className="rounded-brand border border-slate-700 bg-bg p-3">
+    <div className="rounded-brand border border-neutral-700 bg-bg p-3">
       <p className="text-xs uppercase text-muted">{label}</p>
       <p className={`mt-1 font-display text-xl ${color}`}>{value}</p>
     </div>

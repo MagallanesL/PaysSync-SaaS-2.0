@@ -230,7 +230,7 @@ export function DisciplinesPage() {
               {disciplines.map((discipline) => (
                 <article
                   key={discipline.id}
-                  className={`rounded-brand border border-slate-800 bg-bg p-4 ${discipline.active ? "" : "opacity-80"}`}
+                  className={`rounded-brand border border-neutral-800 bg-bg p-4 ${discipline.active ? "" : "opacity-80"}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -265,7 +265,7 @@ export function DisciplinesPage() {
                       type="button"
                       onClick={() => handleEdit(discipline)}
                       disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
-                      className="w-full rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+                      className="w-full rounded-brand border border-neutral-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                     >
                       Editar
                     </button>
@@ -288,7 +288,7 @@ export function DisciplinesPage() {
                 </thead>
                 <tbody>
                   {disciplines.map((discipline) => (
-                    <tr key={discipline.id} className={`border-t border-slate-800 ${discipline.active ? "" : "opacity-80"}`}>
+                    <tr key={discipline.id} className={`border-t border-neutral-800 ${discipline.active ? "" : "opacity-80"}`}>
                       <td className="px-3 py-3">{discipline.name}</td>
                       <td className="px-3 py-3 text-muted">{categoryLabels[discipline.billingType]}</td>
                       <td className="px-3 py-3 text-muted">
@@ -315,7 +315,7 @@ export function DisciplinesPage() {
                           type="button"
                           onClick={() => handleEdit(discipline)}
                           disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
-                          className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+                          className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                         >
                           Editar
                         </button>
@@ -335,12 +335,12 @@ export function DisciplinesPage() {
       </Panel>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="discipline-modal-title"
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
@@ -354,7 +354,7 @@ export function DisciplinesPage() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+                className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
               >
                 Cerrar
               </button>
@@ -369,7 +369,7 @@ export function DisciplinesPage() {
                   onChange={(event) =>
                     setForm((prev) => ({ ...prev, billingType: event.target.value as FeeCategory }))
                   }
-                  className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+                  className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
                 >
                   {Object.entries(categoryLabels).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -385,7 +385,7 @@ export function DisciplinesPage() {
                   onChange={(event) =>
                     setForm((prev) => ({ ...prev, paymentMode: event.target.value as FeePaymentMode }))
                   }
-                  className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+                  className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
                 >
                   {Object.entries(paymentModeLabels).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -400,7 +400,7 @@ export function DisciplinesPage() {
                 value={form.price}
                 onChange={(value) => setForm((prev) => ({ ...prev, price: value }))}
               />
-              <label className="flex items-center justify-between gap-3 rounded-brand border border-slate-700 bg-bg px-3 py-3 text-sm text-muted">
+              <label className="flex items-center justify-between gap-3 rounded-brand border border-neutral-700 bg-bg px-3 py-3 text-sm text-muted">
                 <span>Permitir pagos parciales o entregas</span>
                 <input
                   type="checkbox"
@@ -415,7 +415,7 @@ export function DisciplinesPage() {
                 required={false}
               />
               {editingId && (
-                <div className="rounded-brand border border-slate-700 bg-bg px-3 py-2">
+                <div className="rounded-brand border border-neutral-700 bg-bg px-3 py-2">
                   <p className="text-xs uppercase text-muted">Estado actual</p>
                   <p className={`mt-1 text-sm font-semibold ${disciplines.find((discipline) => discipline.id === editingId)?.active ? "text-secondary" : "text-danger"}`}>
                     {disciplines.find((discipline) => discipline.id === editingId)?.active ? "Activa" : "Inactiva"}
@@ -427,7 +427,7 @@ export function DisciplinesPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-brand border border-slate-600 px-3 py-2 text-muted"
+                  className="rounded-brand border border-neutral-600 px-3 py-2 text-muted"
                 >
                   Cancelar
                 </button>
@@ -448,7 +448,7 @@ export function DisciplinesPage() {
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-brand border border-dashed border-slate-700 bg-bg/70 px-5 py-10 text-center">
+    <div className="rounded-brand border border-dashed border-neutral-700 bg-bg/70 px-5 py-10 text-center">
       <p className="font-display text-lg text-text">{title}</p>
       <p className="mx-auto mt-2 max-w-2xl text-sm text-muted">{description}</p>
     </div>
@@ -484,7 +484,7 @@ function Field({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
         required={required}
       />
     </label>

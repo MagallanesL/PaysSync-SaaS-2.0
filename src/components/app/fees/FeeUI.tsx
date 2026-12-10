@@ -17,7 +17,7 @@ export function FeesSummaryCard({
   featured?: boolean;
 }) {
   return (
-    <div className={`rounded-brand border p-3 ${featured ? "border-[rgba(255,77,79,0.28)] bg-[rgba(255,77,79,0.06)]" : "border-slate-700 bg-bg"}`}>
+    <div className={`rounded-brand border p-3 ${featured ? "border-danger/30 bg-danger/10" : "border-neutral-700 bg-bg"}`}>
       <p className="text-xs uppercase text-muted">{label}</p>
       <p className={`mt-1 font-display text-xl ${color}`}>{value}</p>
       {helper ? <p className="mt-2 text-xs text-muted">{helper}</p> : null}
@@ -55,8 +55,8 @@ export function FeesEmptyState({
   mobile?: boolean;
 }) {
   const wrapperClass = mobile
-    ? "rounded-brand border border-slate-800 bg-[#0B0F1A] p-4"
-    : "flex flex-col items-start gap-3 rounded-brand border border-slate-800 bg-[#0B0F1A] p-4";
+    ? "rounded-brand border border-neutral-800 bg-bg p-4"
+    : "flex flex-col items-start gap-3 rounded-brand border border-neutral-800 bg-bg p-4";
 
   return (
     <div className={wrapperClass}>
@@ -75,7 +75,7 @@ export function FeesEmptyState({
           type="button"
           onClick={onGenerateFees}
           disabled={!canWrite || isPreviewMode}
-          className="rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+          className="rounded-brand border border-neutral-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
         >
           Generar cuotas
         </button>
@@ -109,7 +109,7 @@ export function FeesMobileList({
         const reminderUrl = getReminderUrl(snapshot, fee);
 
         return (
-          <article key={fee.id} className="rounded-brand border border-slate-800 bg-bg p-4">
+          <article key={fee.id} className="rounded-brand border border-neutral-800 bg-bg p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold text-text">{fee.studentName}</p>
@@ -188,7 +188,7 @@ export function FeesTable({
             const reminderUrl = getReminderUrl(snapshot, fee);
 
             return (
-              <tr key={fee.id} className="border-t border-slate-800">
+              <tr key={fee.id} className="border-t border-neutral-800">
                 <td className="px-3 py-3 text-muted">{fee.studentName}</td>
                 <td className="px-3 py-3">
                   <p className="font-medium text-text">{fee.concept}</p>

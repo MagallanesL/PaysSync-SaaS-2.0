@@ -224,14 +224,14 @@ export function UsersPage() {
         <Panel title="Equipo del centro">
           <div className="space-y-3 md:hidden">
             {loading ? (
-              <div className="rounded-brand border border-slate-800 bg-bg/60 px-4 py-5 text-sm text-muted">Cargando...</div>
+              <div className="rounded-brand border border-neutral-800 bg-bg/60 px-4 py-5 text-sm text-muted">Cargando...</div>
             ) : users.length === 0 ? (
-              <div className="rounded-brand border border-slate-800 bg-bg/60 px-4 py-5 text-sm text-muted">
+              <div className="rounded-brand border border-neutral-800 bg-bg/60 px-4 py-5 text-sm text-muted">
                 No hay usuarios cargados todavia.
               </div>
             ) : (
               users.map((user) => (
-                <article key={user.id} className="rounded-brand border border-slate-800 bg-bg/60 p-4 shadow-soft">
+                <article key={user.id} className="rounded-brand border border-neutral-800 bg-bg/60 p-4 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-base font-semibold text-text break-words">{user.displayName ?? "Sin nombre"}</p>
@@ -243,13 +243,13 @@ export function UsersPage() {
                   </div>
 
                   <dl className="mt-4 grid gap-3 text-sm">
-                    <div className="rounded-brand border border-slate-800 bg-slate-950/30 px-3 py-2">
+                    <div className="rounded-brand border border-neutral-800 bg-neutral-950/30 px-3 py-2">
                       <dt className="text-[11px] uppercase tracking-wide text-muted">UID</dt>
                       <dd className="mt-1 font-mono text-xs text-text" title={user.id}>
                         {shortenId(user.id, 6)}
                       </dd>
                     </div>
-                    <div className="rounded-brand border border-slate-800 bg-slate-950/30 px-3 py-2">
+                    <div className="rounded-brand border border-neutral-800 bg-neutral-950/30 px-3 py-2">
                       <dt className="text-[11px] uppercase tracking-wide text-muted">Estado</dt>
                       <dd className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted">
                         {formatMembershipStatus(user.status)}
@@ -287,7 +287,7 @@ export function UsersPage() {
                   </tr>
                 ) : (
                   users.map((user) => (
-                    <tr key={user.id} className="border-t border-slate-800">
+                    <tr key={user.id} className="border-t border-neutral-800">
                       <td className="px-3 py-3 font-mono text-xs text-muted">{shortenId(user.id)}</td>
                       <td className="px-3 py-3 break-words">{user.displayName ?? "-"}</td>
                       <td className="px-3 py-3 break-all">{user.email}</td>
@@ -338,7 +338,7 @@ export function UsersPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg transition hover:brightness-110 disabled:opacity-70"
+                className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg transition hover:bg-secondary disabled:opacity-70"
               >
                 {submitting ? "Creando..." : "Crear usuario"}
               </button>
@@ -375,7 +375,7 @@ function Input({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
         required={required}
       />
     </label>
@@ -399,7 +399,7 @@ function Select({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
       >
         {options.map((option) => (
           <option key={option} value={option}>

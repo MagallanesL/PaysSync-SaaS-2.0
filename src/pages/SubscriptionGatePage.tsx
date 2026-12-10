@@ -145,16 +145,16 @@ export function SubscriptionGatePage() {
           : null;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0B0F1A] px-4 py-6 text-[#F5F7FB] sm:px-6">
+    <div className="min-h-screen overflow-x-hidden bg-bg px-4 py-6 text-text sm:px-6">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-        <section className="rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#121A2B] p-6 shadow-soft">
+        <section className="rounded-brand border border-line bg-surface p-6 shadow-soft">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-3xl">
-              <p className="text-xs uppercase tracking-[0.24em] text-[#00D1FF]">
+              <p className="text-xs uppercase tracking-[0.24em] text-primary">
                 {academy?.name ?? membership?.academyName ?? "PaySync"}
               </p>
-              <h1 className="mt-3 font-display text-3xl text-[#F5F7FB] sm:text-4xl">{title}</h1>
-              <p className="mt-3 text-sm leading-6 text-[#C9D3EA]">{detail}</p>
+              <h1 className="mt-3 font-display text-3xl text-text sm:text-4xl">{title}</h1>
+              <p className="mt-3 text-sm leading-6 text-text">{detail}</p>
               {helper ? (
                 <div className="mt-4 inline-flex rounded-brand border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
                   {helper}
@@ -162,14 +162,14 @@ export function SubscriptionGatePage() {
               ) : null}
             </div>
 
-            <div className="grid gap-3 rounded-brand border border-[rgba(0,209,255,0.12)] bg-slate-950/20 p-4 text-sm">
+            <div className="grid gap-3 rounded-brand border border-line bg-neutral-950/20 p-4 text-sm">
               <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-[#9FB0D0]">Usuario</p>
-                <p className="mt-1 text-[#F5F7FB]">{profile?.email ?? "Sin email"}</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-muted">Usuario</p>
+                <p className="mt-1 text-text">{profile?.email ?? "Sin email"}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-[#9FB0D0]">Accion disponible</p>
-                <p className="mt-1 text-[#F5F7FB]">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted">Accion disponible</p>
+                <p className="mt-1 text-text">
                   {membership?.role === "owner"
                     ? academyAccess?.blockedVariant === "renewal"
                       ? "Renovar suscripcion"
@@ -179,7 +179,7 @@ export function SubscriptionGatePage() {
               </div>
               <button
                 onClick={() => void logout()}
-                className="rounded-brand border border-[rgba(0,209,255,0.15)] px-3 py-2 text-xs text-[#9FB0D0] transition hover:border-[#00D1FF] hover:text-[#00D1FF]"
+                className="rounded-brand border border-line px-3 py-2 text-xs text-muted transition hover:border-primary hover:text-primary"
               >
                 Cerrar sesion
               </button>
@@ -193,14 +193,14 @@ export function SubscriptionGatePage() {
           </div>
         ) : null}
 
-        <section className="rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#121A2B] p-5 shadow-soft">
+        <section className="rounded-brand border border-line bg-surface p-5 shadow-soft">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-[#9FB0D0]">Planes disponibles</p>
-              <h2 className="mt-2 font-display text-2xl text-[#F5F7FB]">
+              <p className="text-xs uppercase tracking-[0.24em] text-muted">Planes disponibles</p>
+              <h2 className="mt-2 font-display text-2xl text-text">
                 {academyAccess?.blockedVariant === "renewal" ? "Renueva o cambia tu plan" : "Activa tu primer plan"}
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[#C9D3EA]">
+              <p className="mt-2 max-w-2xl text-sm text-text">
                 Reutilizamos el mismo flujo de pago actual de PaySync para que puedas regularizar el centro sin salir de la experiencia.
               </p>
             </div>
@@ -223,31 +223,31 @@ export function SubscriptionGatePage() {
                   key={plan}
                   className={`rounded-brand border p-4 ${
                     isCurrent
-                      ? "border-[rgba(0,209,255,0.35)] bg-[rgba(0,209,255,0.08)]"
-                      : "border-[rgba(255,255,255,0.08)] bg-slate-950/20"
+                      ? "border-primary/40 bg-primary/10"
+                      : "border-line bg-neutral-950/20"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className={`text-lg font-semibold ${isCurrent ? "text-[#00D1FF]" : "text-[#F5F7FB]"}`}>
+                      <p className={`text-lg font-semibold ${isCurrent ? "text-primary" : "text-text"}`}>
                         {getPlanLabel(platformConfig, plan)}
                       </p>
-                      <p className="mt-2 text-sm text-[#C9D3EA]">{getPlanDescription(platformConfig, plan)}</p>
+                      <p className="mt-2 text-sm text-text">{getPlanDescription(platformConfig, plan)}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-semibold text-[#41E2BA]">${getPlanPrice(platformConfig, plan)}</p>
-                      <p className="text-xs uppercase tracking-[0.18em] text-[#9FB0D0]">por mes</p>
+                      <p className="text-2xl font-semibold text-secondary">${getPlanPrice(platformConfig, plan)}</p>
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted">por mes</p>
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-brand border border-[rgba(255,255,255,0.08)] bg-[#0B0F1A] px-3 py-2 text-xs uppercase tracking-[0.18em] text-[#9FB0D0]">
+                  <div className="mt-4 rounded-brand border border-line bg-bg px-3 py-2 text-xs uppercase tracking-[0.18em] text-muted">
                     {getPlanHighlight(platformConfig, plan)}
                   </div>
 
-                  <ul className="mt-4 grid gap-2 text-sm text-[#C9D3EA]">
+                  <ul className="mt-4 grid gap-2 text-sm text-text">
                     {PLAN_FEATURES[plan].map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
-                        <span className="mt-1 h-2 w-2 rounded-full bg-[#00D1FF]" />
+                        <span className="mt-1 h-2 w-2 rounded-full bg-primary" />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -259,8 +259,8 @@ export function SubscriptionGatePage() {
                     onClick={() => void handlePlanCheckout(plan)}
                     className={`mt-5 inline-flex w-full items-center justify-center rounded-brand px-3 py-2 text-xs font-semibold transition ${
                       isOwner
-                        ? "bg-[#00D1FF] text-[#0B0F1A] hover:brightness-110"
-                        : "cursor-not-allowed border border-slate-700 text-[#9FB0D0]"
+                        ? "bg-primary text-bg hover:bg-secondary"
+                        : "cursor-not-allowed border border-neutral-700 text-muted"
                     }`}
                   >
                     {isLoading ? "Redirigiendo..." : actionLabel}

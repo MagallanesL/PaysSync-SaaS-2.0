@@ -236,15 +236,15 @@ export function AuthEntryPanel({
   return (
     <div className={`relative ${embedded ? "w-full" : "w-full max-w-6xl"}`}>
       {registerSubmitting && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[28px] bg-slate-950/88 px-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-[26px] border border-slate-700/80 bg-surface p-4 shadow-soft">
+        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[28px] bg-neutral-950/90 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-[26px] border border-neutral-700/80 bg-surface p-4 shadow-soft">
             <video
               src={creatingCenterVideo}
               autoPlay
               loop
               muted
               playsInline
-              className="h-56 w-full rounded-[20px] border border-slate-700 bg-bg object-cover"
+              className="h-56 w-full rounded-[20px] border border-neutral-700 bg-bg object-cover"
             />
             <div className="mt-4 text-center">
               <p className="font-display text-2xl text-primary">Creando centro...</p>
@@ -255,28 +255,28 @@ export function AuthEntryPanel({
       )}
 
       <div
-        className={`overflow-hidden rounded-[28px] border border-white/10 bg-[#161616] shadow-soft ${
+        className={`overflow-hidden rounded-[28px] border border-white/10 bg-surface shadow-soft ${
           embedded
             ? "max-h-[calc(100vh-1.5rem)] overflow-y-auto overscroll-contain"
             : "lg:grid lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,1.08fr)]"
         }`}
       >
         <aside
-          className={`border-b border-white/10 bg-[linear-gradient(180deg,#111111_0%,#0B0B0B_100%)] p-6 sm:p-7 lg:flex lg:min-h-full lg:flex-col lg:justify-center lg:border-b-0 lg:border-r lg:p-8 ${
+          className={`border-b border-white/10 bg-surface p-6 sm:p-7 lg:flex lg:min-h-full lg:flex-col lg:justify-center lg:border-b-0 lg:border-r lg:p-8 ${
             compactEmbeddedRegister ? "hidden lg:block" : ""
           }`}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-display text-2xl text-primary">PaySync</p>
-              {/* <p className="mt-2 max-w-sm text-sm leading-6 text-[#B3B3B3]">Ingresa a tu cuenta.</p> */}
+              {/* <p className="mt-2 max-w-sm text-sm leading-6 text-muted">Ingresa a tu cuenta.</p> */}
             </div>
             {embedded && onRequestClose && (
               <button
                 type="button"
                 onClick={onRequestClose}
                 aria-label="Cerrar"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#B3B3B3] transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:bg-white/10 hover:text-white"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
                   <path d="M6 6l12 12M18 6L6 18" />
@@ -286,24 +286,24 @@ export function AuthEntryPanel({
           </div>
 
           {!embedded && (
-            <div className="mt-6 rounded-[18px] border border-white/10 bg-[#1A1A1A] p-3.5 text-sm text-[#B3B3B3]">
+            <div className="mt-6 rounded-[18px] border border-white/10 bg-raised p-3.5 text-sm text-muted">
               <p>Si ya tienes cuenta, entra y sigue donde lo dejaste.</p>
-              <Link to="/" className="mt-3 inline-flex font-semibold text-primary transition hover:brightness-110">
+              <Link to="/" className="mt-3 inline-flex font-semibold text-primary transition hover:text-secondary">
                 Volver a la landing
               </Link>
             </div>
           )}
         </aside>
 
-        <section className={`bg-[#161616] p-5 sm:p-6 lg:p-8 ${embedded ? "overflow-y-auto" : ""}`}>
+        <section className={`bg-surface p-5 sm:p-6 lg:p-8 ${embedded ? "overflow-y-auto" : ""}`}>
           <div className={`mx-auto flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${embedded ? "" : contentWidthClass}`}>
             <div>
-              {/* <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B3B3B3]">Acceo</p> */}
+              {/* <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Acceo</p> */}
               <h1 className={`mt-2 font-display leading-tight text-white ${compactEmbeddedRegister ? "text-[1.55rem] sm:text-[1.75rem]" : "text-[1.9rem]"}`}>
                 {mode === "register" ? "Crea tu cuenta y empieza a usar PaySync" : "Inicia sesion"}
               </h1>
             </div>
-            <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-white/10 bg-[#0B0B0B] p-1 sm:min-w-[220px]">
+            <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-white/10 bg-bg p-1 sm:min-w-[220px]">
               <ToggleButton label="Ingresar" active={mode === "login"} onClick={() => setMode("login")} />
               <ToggleButton label="Registro" active={mode === "register"} onClick={() => setMode("register")} />
             </div>
@@ -311,7 +311,7 @@ export function AuthEntryPanel({
 
           {mode === "login" ? (
             <form onSubmit={handleLoginSubmit} autoComplete="off" className="mx-auto mt-6 grid w-full max-w-md gap-5">
-              <div className="grid gap-4 rounded-[20px] border border-white/10 bg-[#0F0F0F] p-4 sm:p-5">
+              <div className="grid gap-4 rounded-[20px] border border-white/10 bg-bg p-4 sm:p-5">
                 <Field
                   label="Email"
                   type="email"
@@ -337,7 +337,7 @@ export function AuthEntryPanel({
                 <button
                   type="submit"
                   disabled={loginSubmitting}
-                  className="w-full rounded-[16px] bg-primary px-4 py-3 text-sm font-semibold text-[#0B0B0B] transition hover:brightness-110 disabled:opacity-70"
+                  className="w-full rounded-[16px] bg-primary px-4 py-3 text-sm font-semibold text-bg transition hover:bg-secondary disabled:opacity-70"
                 >
                   {loginSubmitting ? "Ingresando..." : "Ingresar"}
                 </button>
@@ -345,12 +345,12 @@ export function AuthEntryPanel({
                   <button
                     type="button"
                     onClick={() => setMode("register")}
-                    className="text-center text-sm font-medium text-primary transition hover:brightness-110"
+                    className="text-center text-sm font-medium text-primary transition hover:text-secondary"
                   >
                     Todavia no usas PaySync? Crea tu cuenta
                   </button>
                 ) : (
-                  <Link to="/register" className="text-center text-sm font-medium text-primary transition hover:brightness-110">
+                  <Link to="/register" className="text-center text-sm font-medium text-primary transition hover:text-secondary">
                     {registerRouteCta}
                   </Link>
                 )}
@@ -358,7 +358,7 @@ export function AuthEntryPanel({
             </form>
           ) : (
             <form onSubmit={handleRegisterSubmit} autoComplete="off" className={`mx-auto mt-6 grid w-full max-w-2xl ${compactEmbeddedRegister ? "gap-4" : "gap-5"}`}>
-              <div className={`rounded-[20px] border border-primary/30 bg-gradient-to-br from-primary/12 via-primary/5 to-[#0B0B0B] text-sm text-[#B3B3B3] shadow-soft ${compactEmbeddedRegister ? "p-3.5" : "p-4"}`}>
+              <div className={`rounded-[20px] border border-primary/30 bg-primary/10 text-sm text-muted shadow-soft ${compactEmbeddedRegister ? "p-3.5" : "p-4"}`}>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Prueba gratis</p>
                 <p className={`mt-2 font-semibold text-white ${compactEmbeddedRegister ? "text-[0.98rem] leading-6 sm:text-base" : "text-base leading-7 sm:text-lg"}`}>
                   Prueba PaySync gratis por {platformConfig.trialDurationDays} dias
@@ -367,10 +367,10 @@ export function AuthEntryPanel({
               </div>
 
               <div className={`grid ${compactEmbeddedRegister ? "gap-4" : "gap-5"}`}>
-                <div className={`grid gap-4 rounded-[20px] border border-white/10 bg-[#0F0F0F] ${compactEmbeddedRegister ? "p-3.5 sm:p-4" : "p-4 sm:p-5"}`}>
+                <div className={`grid gap-4 rounded-[20px] border border-white/10 bg-bg ${compactEmbeddedRegister ? "p-3.5 sm:p-4" : "p-4 sm:p-5"}`}>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Tu academia</p>
-                    <p className="mt-1 text-sm text-[#B3B3B3]">Configuracion inicial en menos de 1 minuto</p>
+                    <p className="mt-1 text-sm text-muted">Configuracion inicial en menos de 1 minuto</p>
                   </div>
                   <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
                     <Field
@@ -390,7 +390,7 @@ export function AuthEntryPanel({
                       }))}
                     />
                   </div>
-                  <div className="rounded-[16px] border border-primary/20 bg-primary/8 px-4 py-3 text-sm text-[#B3B3B3]">
+                  <div className="rounded-[16px] border border-primary/20 bg-primary/10 px-4 py-3 text-sm text-muted">
                     <p className="font-medium text-white">
                       {selectedPlanLimit === null
                         ? "Este plan permite alumnos ilimitados."
@@ -400,10 +400,10 @@ export function AuthEntryPanel({
                   </div>
                 </div>
 
-                <div className={`grid gap-4 rounded-[20px] border border-white/10 bg-[#0F0F0F] ${compactEmbeddedRegister ? "p-3.5 sm:p-4" : "p-4 sm:p-5"}`}>
+                <div className={`grid gap-4 rounded-[20px] border border-white/10 bg-bg ${compactEmbeddedRegister ? "p-3.5 sm:p-4" : "p-4 sm:p-5"}`}>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Tus datos</p>
-                    <p className="mt-1 text-sm text-[#B3B3B3]">Completa tus datos para entrar y administrar tu academia.</p>
+                    <p className="mt-1 text-sm text-muted">Completa tus datos para entrar y administrar tu academia.</p>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field
@@ -431,10 +431,10 @@ export function AuthEntryPanel({
                 </div>
               </div>
 
-              <div className={`grid gap-4 rounded-[20px] border border-white/10 bg-[#0F0F0F] ${compactEmbeddedRegister ? "p-3.5 sm:p-4" : "p-4 sm:p-5"}`}>
+              <div className={`grid gap-4 rounded-[20px] border border-white/10 bg-bg ${compactEmbeddedRegister ? "p-3.5 sm:p-4" : "p-4 sm:p-5"}`}>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Acceso</p>
-                  <p className="mt-1 text-sm text-[#B3B3B3]">Usa una contrasena segura</p>
+                  <p className="mt-1 text-sm text-muted">Usa una contrasena segura</p>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field
@@ -456,7 +456,7 @@ export function AuthEntryPanel({
                 </div>
               </div>
 
-              <div className="rounded-[18px] border border-white/10 bg-[#121212] px-4 py-3 text-sm text-[#B3B3B3]">
+              <div className="rounded-[18px] border border-white/10 bg-surface px-4 py-3 text-sm text-muted">
                 <p>
                   Plan seleccionado: <span className="font-semibold text-white">{getPlanLabel(platformConfig, registerForm.plan)}</span>
                 </p>
@@ -479,25 +479,25 @@ export function AuthEntryPanel({
                 <button
                   type="submit"
                   disabled={registerSubmitting}
-                  className="w-full rounded-[16px] bg-primary px-4 py-3 text-sm font-semibold text-[#0B0B0B] transition hover:brightness-110 disabled:opacity-70"
+                  className="w-full rounded-[16px] bg-primary px-4 py-3 text-sm font-semibold text-bg transition hover:bg-secondary disabled:opacity-70"
                 >
                   {registerSubmitting ? "Creando cuenta..." : "Crear cuenta"}
                 </button>
-                <p className="text-center text-xs text-[#B3B3B3]">
+                <p className="text-center text-xs text-muted">
                   Luego continua en ${getPlanPrice(platformConfig, registerForm.plan)}/mes. Cancelas cuando quieras.
                 </p>
                 {embedded ? (
                   <button
                     type="button"
                     onClick={() => setMode("login")}
-                    className="w-full rounded-[16px] border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-[#B3B3B3] transition hover:border-white/20 hover:text-white"
+                    className="w-full rounded-[16px] border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-muted transition hover:border-white/20 hover:text-white"
                   >
                     Ingresar
                   </button>
                 ) : (
                   <Link
                     to="/login"
-                    className="w-full rounded-[16px] border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-medium text-[#B3B3B3] transition hover:border-white/20 hover:text-white"
+                    className="w-full rounded-[16px] border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-medium text-muted transition hover:border-white/20 hover:text-white"
                   >
                     Ingresar
                   </Link>
@@ -525,7 +525,7 @@ function ToggleButton({
       type="button"
       onClick={onClick}
       className={`rounded-[12px] px-4 py-2 text-sm font-semibold transition ${
-        active ? "bg-primary text-[#0B0B0B]" : "text-[#B3B3B3] hover:text-white"
+        active ? "bg-primary text-bg" : "text-muted hover:text-white"
       }`}
     >
       {label}
@@ -550,14 +550,14 @@ function Field({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-medium text-slate-200">{label}</span>
+      <span className="font-medium text-neutral-200">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
         placeholder={placeholder}
-        className="min-h-11 rounded-[14px] border border-white/10 bg-[#111111] px-3.5 py-2.5 text-white outline-none ring-0 focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,200,150,0.18)]"
+        className="min-h-11 rounded-[14px] border border-white/10 bg-bg px-3.5 py-2.5 text-white outline-none ring-0 focus:border-primary focus:ring-2 focus:ring-primary/20"
         required
       />
     </label>
@@ -577,11 +577,11 @@ function SelectField({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-medium text-slate-200">{label}</span>
+      <span className="font-medium text-neutral-200">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 rounded-[14px] border border-white/10 bg-[#111111] px-3.5 py-2.5 text-white outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,200,150,0.18)]"
+        className="min-h-11 rounded-[14px] border border-white/10 bg-bg px-3.5 py-2.5 text-white outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -606,7 +606,7 @@ function PhoneField({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-medium text-slate-200">{label}</span>
+      <span className="font-medium text-neutral-200">{label}</span>
       <PhoneInput
         international
         defaultCountry="AR"
@@ -615,9 +615,9 @@ function PhoneField({
         value={value || undefined}
         onChange={(nextValue) => onChange(nextValue ?? "")}
         autoComplete="off"
-        className="phone-input min-h-11 rounded-[14px] border border-white/10 bg-[#111111] px-3.5 py-2.5 focus-within:border-primary focus-within:shadow-[0_0_0_3px_rgba(0,200,150,0.18)]"
+        className="phone-input min-h-11 rounded-[14px] border border-white/10 bg-bg px-3.5 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
       />
-      {helperText ? <span className="text-xs text-[#B3B3B3]">{helperText}</span> : null}
+      {helperText ? <span className="text-xs text-muted">{helperText}</span> : null}
     </label>
   );
 }

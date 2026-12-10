@@ -31,7 +31,7 @@ export function StudentsList({
     <>
       <div className="space-y-3 md:hidden">
         {students.map((student) => (
-          <article key={student.id} className="rounded-brand border border-slate-800 bg-bg p-4">
+          <article key={student.id} className="rounded-brand border border-neutral-800 bg-bg p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold text-text">{student.fullName}</p>
@@ -55,7 +55,7 @@ export function StudentsList({
                 type="button"
                 disabled={!canWrite || isPreviewMode}
                 onClick={() => onEdit(student.id)}
-                className="w-full rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+                className="w-full rounded-brand border border-neutral-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
               >
                 Editar
               </button>
@@ -78,7 +78,7 @@ export function StudentsList({
           </thead>
           <tbody>
             {students.map((student) => (
-              <tr key={student.id} className="border-t border-slate-800">
+              <tr key={student.id} className="border-t border-neutral-800">
                 <td className="px-3 py-3">{student.fullName}</td>
                 <td className="px-3 py-3 text-muted">{student.email || student.phone || "-"}</td>
                 <td className="max-w-[260px] px-3 py-3 text-muted">
@@ -86,7 +86,7 @@ export function StudentsList({
                 </td>
                 <td className="px-3 py-3">
                   <p className={`font-semibold ${student.pendingBalance > 0 ? "text-danger" : "text-secondary"}`}>
-                    ${student.pendingBalance}
+                   ${student.pendingBalance}
                   </p>
                   <p className="text-xs text-muted">{student.currentStatus}</p>
                 </td>
@@ -102,7 +102,7 @@ export function StudentsList({
                     type="button"
                     disabled={!canWrite || isPreviewMode}
                     onClick={() => onEdit(student.id)}
-                    className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
+                    className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                   >
                     Editar
                   </button>

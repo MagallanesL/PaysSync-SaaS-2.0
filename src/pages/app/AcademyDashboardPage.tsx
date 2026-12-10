@@ -198,7 +198,7 @@ export function AcademyDashboardPage() {
   return (
     <div className="grid gap-4">
       {showGettingStarted && canWriteAcademyData && (activityCount === 0 || students.length === 0 || !fees.some((fee) => fee.paidAmount > 0)) ? (
-        <Panel title="Empezá por acá" description="Dejá tu centro listo para cobrar en tres pasos." action={<button type="button" onClick={() => setShowGettingStarted(false)} className="min-h-11 rounded-brand border border-slate-600 px-3 py-2 text-sm text-muted hover:text-text">Ocultar guía</button>}>
+        <Panel title="Empezá por acá" description="Dejá tu centro listo para cobrar en tres pasos." action={<button type="button" onClick={() => setShowGettingStarted(false)} className="min-h-11 rounded-brand border border-neutral-600 px-3 py-2 text-sm text-muted hover:text-text">Ocultar guía</button>}>
           <QuickStartGuide completed={[activityCount > 0, students.length > 0, fees.some((fee) => fee.paidAmount > 0)]} />
           <p className="mt-3 text-xs text-muted">Podés volver a habilitarla en <Link to="/app/settings#help" className="text-primary underline">Configuración → Ayuda y primeros pasos</Link>.</p>
         </Panel>
@@ -240,7 +240,7 @@ export function AcademyDashboardPage() {
                 </thead>
                 <tbody>
                   {priorityFees.map((fee) => (
-                    <tr key={fee.id} className="border-t border-slate-800">
+                    <tr key={fee.id} className="border-t border-neutral-800">
                       <td className="px-3 py-3">{fee.studentName}</td>
                       <td className="px-3 py-3 text-muted">{fee.disciplineName ?? fee.concept ?? "Cuota"}</td>
                       <td className="px-3 py-3 text-secondary">{formatMoney(fee.paidAmount)}</td>
@@ -269,7 +269,7 @@ function formatMoney(value: number) { return moneyFormatter.format(value); }
 
 function Stat({ title, value, color }: { title: string; value: number | string; color: string }) {
   return (
-    <div className="rounded-brand border border-slate-700 bg-bg p-4">
+    <div className="rounded-brand border border-neutral-700 bg-bg p-4">
       <p className="text-xs uppercase text-muted">{title}</p>
       <p className={`mt-2 font-display text-3xl ${color}`}>{value}</p>
     </div>
@@ -289,7 +289,7 @@ function MiniCard({
     tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-secondary";
 
   return (
-    <div className="rounded-brand border border-slate-700 bg-bg px-4 py-3">
+    <div className="rounded-brand border border-neutral-700 bg-bg px-4 py-3">
       <p className="text-xs uppercase text-muted">{label}</p>
       <p className={`mt-1 text-2xl font-semibold ${toneClass}`}>{value}</p>
     </div>

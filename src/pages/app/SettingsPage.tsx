@@ -312,7 +312,7 @@ export function SettingsPage() {
         <Panel title="Configuracion del centro">
           <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
             <div className="grid gap-4">
-              <section className="rounded-brand border border-primary/30 bg-gradient-to-br from-primary/15 via-bg to-secondary/10 p-5 shadow-soft">
+              <section className="rounded-brand border border-primary/30 bg-primary/10 p-5 shadow-soft">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                   <div>
                     <p className="text-xs uppercase tracking-[0.24em] text-primary">Centro activo</p>
@@ -346,13 +346,13 @@ export function SettingsPage() {
                   <InfoCard label="Recargo" value={getLateFeeLabel(billingForm)} accent="text-warning" />
                 </div>
 
-                <div className="mt-4 rounded-brand border border-slate-700 bg-slate-950/30 p-4">
+                <div className="mt-4 rounded-brand border border-neutral-700 bg-neutral-950/30 p-4">
                   <p className={`text-sm font-semibold ${subscriptionSummary.accent}`}>{subscriptionSummary.title}</p>
                   <p className="mt-1 text-sm text-muted">{subscriptionSummary.detail}</p>
                 </div>
               </section>
 
-              <section className="rounded-brand border border-slate-700 bg-bg p-4">
+              <section className="rounded-brand border border-neutral-700 bg-bg p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs uppercase tracking-wide text-muted">Reglas de cobro</p>
@@ -380,7 +380,7 @@ export function SettingsPage() {
                         }))
                       }
                     />
-                    <div className="rounded-brand border border-slate-700 bg-slate-950/30 p-3">
+                    <div className="rounded-brand border border-neutral-700 bg-neutral-950/30 p-3">
                       <p className="text-xs uppercase tracking-wide text-muted">Vista previa</p>
                       <p className="mt-2 text-sm text-text">
                         Las cuotas mensuales nuevas venceran el dia <span className="font-semibold text-primary">{billingForm.defaultDueDay}</span> de cada mes.
@@ -388,7 +388,7 @@ export function SettingsPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-brand border border-slate-700 bg-slate-950/30 p-4">
+                  <div className="rounded-brand border border-neutral-700 bg-neutral-950/30 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-text">Recargo automatico</p>
@@ -415,7 +415,7 @@ export function SettingsPage() {
                           })
                         }
                         className={`rounded-full px-3 py-2 text-xs font-semibold ${
-                          billingForm.lateFeeEnabled ? "bg-secondary/15 text-secondary" : "bg-slate-800 text-muted"
+                          billingForm.lateFeeEnabled ? "bg-secondary/15 text-secondary" : "bg-neutral-800 text-muted"
                         } disabled:opacity-50`}
                       >
                         {billingForm.lateFeeEnabled ? "Activo" : "Desactivado"}
@@ -424,7 +424,7 @@ export function SettingsPage() {
 
                     {billingForm.lateFeeEnabled ? (
                       <div className="mt-4 flex flex-wrap items-start gap-3">
-                        <div className="w-full max-w-[190px] rounded-brand border border-slate-700 bg-bg p-3">
+                        <div className="w-full max-w-[190px] rounded-brand border border-neutral-700 bg-bg p-3">
                           <Field
                             label="Aplicar desde"
                             type="number"
@@ -441,7 +441,7 @@ export function SettingsPage() {
                           <p className="mt-2 text-xs text-muted">Dias de mora necesarios antes de sumar el recargo.</p>
                         </div>
 
-                        <div className="w-full max-w-[220px] rounded-brand border border-slate-700 bg-bg p-3">
+                        <div className="w-full max-w-[220px] rounded-brand border border-neutral-700 bg-bg p-3">
                           <SelectField
                             label="Tipo"
                             value={billingForm.lateFeeType}
@@ -466,7 +466,7 @@ export function SettingsPage() {
                           <p className="mt-2 text-xs text-muted">Puedes cobrar un extra fijo o un porcentaje sobre la cuota.</p>
                         </div>
 
-                        <div className="w-full max-w-[190px] rounded-brand border border-slate-700 bg-bg p-3">
+                        <div className="w-full max-w-[190px] rounded-brand border border-neutral-700 bg-bg p-3">
                           <Field
                             label={billingForm.lateFeeType === "percent" ? "Valor extra (%)" : "Valor extra ($)"}
                             type="number"
@@ -484,7 +484,7 @@ export function SettingsPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="mt-4 rounded-brand border border-dashed border-slate-700 bg-bg px-4 py-3 text-sm text-muted">
+                      <div className="mt-4 rounded-brand border border-dashed border-neutral-700 bg-bg px-4 py-3 text-sm text-muted">
                         El recargo automatico esta desactivado. Activalo para definir desde cuando se aplica y cual sera el valor extra.
                       </div>
                     )}
@@ -507,7 +507,7 @@ export function SettingsPage() {
             </div>
 
             <aside className="grid gap-4">
-              <div className="rounded-brand border border-slate-700 bg-bg p-4">
+              <div className="rounded-brand border border-neutral-700 bg-bg p-4">
                 <p className="text-xs uppercase tracking-wide text-muted">Resumen operativo</p>
                 <div className="mt-3 grid gap-3">
                   <SignalCard
@@ -547,12 +547,12 @@ export function SettingsPage() {
       </div>
 
       {isPlanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="plan-modal-title"
-            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
@@ -566,7 +566,7 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setIsPlanModalOpen(false)}
-                className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+                className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
               >
                 Cerrar
               </button>
@@ -583,7 +583,7 @@ export function SettingsPage() {
                 const isCurrent = plan === settings.plan;
                 const isLoading = checkoutLoadingPlan === plan;
                 return (
-                  <div key={plan} className={`rounded-brand border p-4 ${isCurrent ? "border-primary bg-primary/10" : "border-slate-700 bg-bg"}`}>
+                  <div key={plan} className={`rounded-brand border p-4 ${isCurrent ? "border-primary bg-primary/10" : "border-neutral-700 bg-bg"}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className={`text-base font-semibold ${isCurrent ? "text-primary" : "text-text"}`}>
@@ -597,7 +597,7 @@ export function SettingsPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 rounded-brand border border-slate-700/70 bg-slate-950/30 px-3 py-2 text-xs uppercase tracking-wide text-muted">
+                    <div className="mt-3 rounded-brand border border-neutral-700/70 bg-neutral-950/30 px-3 py-2 text-xs uppercase tracking-wide text-muted">
                       {getPlanHighlight(platformConfig, plan)}
                     </div>
 
@@ -615,7 +615,7 @@ export function SettingsPage() {
                       disabled={isLoading || (!isCurrent && !canWriteAcademyData) || isPreviewMode}
                       onClick={() => void handlePlanCheckout(plan)}
                       className={`mt-4 inline-flex w-full items-center justify-center rounded-brand px-3 py-2 text-xs font-semibold ${
-                        isCurrent ? "border border-primary/40 bg-primary/15 text-primary" : "bg-primary text-bg hover:brightness-110"
+                        isCurrent ? "border border-primary/40 bg-primary/15 text-primary" : "bg-primary text-bg hover:bg-secondary"
                       }`}
                     >
                       {isLoading ? "Redirigiendo..." : isCurrent ? "Pagar este plan" : "Elegir y pagar"}
@@ -641,7 +641,7 @@ function InfoCard({
   accent: string;
 }) {
   return (
-    <div className="rounded-brand border border-slate-700 bg-slate-950/30 p-3">
+    <div className="rounded-brand border border-neutral-700 bg-neutral-950/30 p-3">
       <p className="text-xs uppercase tracking-wide text-muted">{label}</p>
       <p className={`mt-2 text-lg font-semibold ${accent}`}>{value}</p>
     </div>
@@ -658,7 +658,7 @@ function SignalCard({
   accent: string;
 }) {
   return (
-    <div className="rounded-brand border border-slate-700 bg-surface p-3">
+    <div className="rounded-brand border border-neutral-700 bg-surface p-3">
       <p className={`text-sm font-semibold ${accent}`}>{title}</p>
       <p className="mt-1 text-sm text-muted">{detail}</p>
     </div>
@@ -692,7 +692,7 @@ function Field({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="block w-full min-w-0 rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary disabled:opacity-50"
+        className="block w-full min-w-0 rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary disabled:opacity-50"
       />
     </label>
   );
@@ -718,7 +718,7 @@ function SelectField({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="block w-full min-w-0 rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary disabled:opacity-50"
+        className="block w-full min-w-0 rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary disabled:opacity-50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

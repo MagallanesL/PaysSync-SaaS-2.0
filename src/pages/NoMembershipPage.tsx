@@ -13,7 +13,7 @@ export function NoMembershipPage() {
         </p>
         <button
           onClick={() => void logout()}
-          className="mt-6 rounded-brand border border-slate-600 px-3 py-2 text-sm text-muted hover:border-primary hover:text-primary"
+          className="mt-6 rounded-brand border border-neutral-600 px-3 py-2 text-sm text-muted hover:border-primary hover:text-primary"
         >
           Cerrar sesión
         </button>

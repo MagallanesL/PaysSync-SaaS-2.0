@@ -623,7 +623,7 @@ export function FeesPage() {
           </p>
         </div>
 
-        <div className="mb-4 rounded-brand border border-primary/30 bg-primary/10 p-3 shadow-[0_0_0_1px_rgba(0,209,255,0.08)]">
+        <div className="mb-4 rounded-brand border border-primary/30 bg-primary/10 p-3">
           <label htmlFor="fee-search" className="mb-2 block text-sm font-medium text-primary">Buscar por nombre del alumno</label>
           <input
             type="search"
@@ -631,13 +631,13 @@ export function FeesPage() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar cuota por nombre y apellido"
-            className="w-full rounded-brand border border-primary/40 bg-surface px-3 py-2 text-sm text-text outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-brand border border-primary/40 bg-surface px-3 py-2 text-sm text-text outline-none placeholder:text-neutral-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
         <div role="group" aria-label="Filtrar cuotas" className="mb-4 flex flex-wrap gap-2">
           {([['pending', 'Por cobrar'], ['overdue', 'Vencidas'], ['paid', 'Pagadas'], ['all', 'Todas']] as const).map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={view === value} onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set("view", value); return next; })} className={`min-h-11 rounded-brand border px-4 py-2 text-sm ${view === value ? "border-primary bg-primary/15 text-primary" : "border-slate-600 text-muted hover:text-text"}`}>{label}</button>
+            <button key={value} type="button" aria-pressed={view === value} onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set("view", value); return next; })} className={`min-h-11 rounded-brand border px-4 py-2 text-sm ${view === value ? "border-primary bg-primary/15 text-primary" : "border-neutral-600 text-muted hover:text-text"}`}>{label}</button>
           ))}
         </div>
         {selectedStudentId ? <p className="mb-4 text-sm text-muted">Mostrando cuotas de {students.find((student) => student.id === selectedStudentId)?.fullName ?? "un alumno"}. <button className="min-h-11 text-primary underline" onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); next.delete("student"); return next; })}>Ver todos los alumnos</button></p> : null}
@@ -659,7 +659,7 @@ export function FeesPage() {
 
             <div className="space-y-3 xl:hidden">
           {trackingRows.map((fee) => (
-            <article key={fee.id} className="rounded-brand border border-slate-800 bg-bg p-4">
+            <article key={fee.id} className="rounded-brand border border-neutral-800 bg-bg p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-text">{fee.studentName}</p>
@@ -747,7 +747,7 @@ export function FeesPage() {
                 <tbody>
                   {trackingRows.map((fee) => {
                     return (
-                      <tr key={fee.id} className="border-t border-slate-800">
+                      <tr key={fee.id} className="border-t border-neutral-800">
                         <td className="px-2 py-3 align-top">
                           <PriorityBadge balance={fee.balance} daysLeft={fee.daysLeft} daysOverdue={fee.daysOverdue} />
                         </td>
@@ -828,12 +828,12 @@ export function FeesPage() {
       </Panel>
 
       {isModalOpen && editingFee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="fee-modal-title"
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-brand border border-slate-700/80 bg-surface p-4 shadow-soft"
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-brand border border-neutral-700/80 bg-surface p-4 shadow-soft"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
@@ -847,20 +847,20 @@ export function FeesPage() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
+                className="rounded-brand border border-neutral-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary"
               >
                 Cerrar
               </button>
             </div>
 
             <form onSubmit={(event) => void handleSave(event)} className="grid gap-3 text-sm">
-              <div className="grid gap-3 rounded-brand border border-slate-700 bg-bg p-3 md:grid-cols-3">
+              <div className="grid gap-3 rounded-brand border border-neutral-700 bg-bg p-3 md:grid-cols-3">
                 <Info label="Total cuota" value={`$${editingFee.amount}`} />
                 <Info label="Ya abonado" value={`$${editingFee.paidAmount}`} />
                 <Info label="Saldo actual" value={`$${editingFee.balance}`} />
               </div>
 
-              <div className="grid gap-2 rounded-brand border border-slate-700 bg-bg p-3">
+              <div className="grid gap-2 rounded-brand border border-neutral-700 bg-bg p-3">
                 <p className="text-xs uppercase tracking-wide text-muted">Estado del pago</p>
                 <label className="flex items-center gap-2 text-text">
                   <input
@@ -919,7 +919,7 @@ export function FeesPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-brand border border-slate-600 px-3 py-2 text-muted"
+                  className="rounded-brand border border-neutral-600 px-3 py-2 text-muted"
                 >
                   Cancelar
                 </button>
@@ -940,7 +940,7 @@ export function FeesPage() {
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-brand border border-dashed border-slate-700 bg-bg/70 px-5 py-10 text-center">
+    <div className="rounded-brand border border-dashed border-neutral-700 bg-bg/70 px-5 py-10 text-center">
       <p className="font-display text-lg text-text">{title}</p>
       <p className="mx-auto mt-2 max-w-2xl text-sm text-muted">{description}</p>
     </div>
@@ -958,7 +958,7 @@ function MobileInfo({ label, value }: { label: string; value: string }) {
 
 function Summary({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
-    <div className="rounded-brand border border-slate-700 bg-bg p-3">
+    <div className="rounded-brand border border-neutral-700 bg-bg p-3">
       <p className="text-xs uppercase text-muted">{label}</p>
       <p className={`mt-1 font-display text-xl ${color}`}>{value}</p>
     </div>
@@ -1035,7 +1035,7 @@ function Field({
         min="0"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-brand border border-slate-600 bg-bg px-3 py-2 outline-none focus:border-primary"
+        className="rounded-brand border border-neutral-600 bg-bg px-3 py-2 outline-none focus:border-primary"
         required={required}
       />
     </label>
