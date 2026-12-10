@@ -10,6 +10,8 @@ import {
   updateDoc
 } from "firebase/firestore";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useDialog } from "../../components/app/common/useDialog";
 import { Panel } from "../../components/ui/Panel";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatBillingType, formatMembershipStatus } from "../../lib/display";
@@ -26,6 +28,7 @@ import {
   getDaysOverdue,
   getFeeBalance,
   getTodayIso,
+  matchesFeeView,
   normalizeAcademyBillingSettings,
   normalizePaidAmount,
   resolveFeeStatus,
@@ -191,6 +194,14 @@ function mergeAssignedDisciplines(
 
 export function FeesPage() {
   const { membership, canWriteAcademyData, isPreviewMode } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedView = searchParams.get("view");
+  const view = requestedView === "all" || requestedView === "paid" || requestedView === "overdue" ? requestedView : "pending";
+  const selectedStudentId = searchParams.get("student");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [fees, setFees] = useState<Fee[]>([]);
   const [students, setStudents] = useState<StudentOption[]>([]);
   const [editingFee, setEditingFee] = useState<Fee | null>(null);
@@ -202,7 +213,7 @@ export function FeesPage() {
   const academyPath = membership ? `academies/${membership.academyId}` : null;
 
   async function syncAssignedFees(studentsList: StudentOption[], disciplinesList: DisciplineCatalogItem[], feesList: Fee[]) {
-    if (!academyPath || isPreviewMode) return;
+    if (!academyPath || isPreviewMode || !canWriteAcademyData) return;
 
     const currentPeriod = getCurrentPeriod();
     const monthlyByKey = new Map<string, Fee>(
@@ -477,24 +488,15 @@ export function FeesPage() {
   }
 
   useEffect(() => {
-    void loadData();
+    setLoading(true);
+    setLoadError(false);
+    void loadData().catch(() => setLoadError(true)).finally(() => setLoading(false));
   }, [academyPath, isPreviewMode]);
 
-  useEffect(() => {
-    if (!isModalOpen) return;
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") closeModal();
-    }
-
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [isModalOpen]);
+  useDialog(isModalOpen, "fee-modal-title", closeModal);
 
   const stats = useMemo(() => {
-    const upcomingWindow = fees.filter((fee) => diffDays(fee.dueDate) <= 15);
     return {
-      visible: upcomingWindow.length,
       total: fees.length,
       partial: fees.filter((fee) => fee.status === "partial").length,
       overdue: fees.filter((fee) => fee.balance > 0 && diffDays(fee.dueDate) < 0).length,
@@ -524,15 +526,20 @@ export function FeesPage() {
           )
         };
       })
-      .filter((fee) => fee.daysLeft <= 15)
+      .filter((fee) => matchesFeeView(fee, view))
+      .filter((fee) => !selectedStudentId || fee.studentId === selectedStudentId)
       .filter((fee) => !normalizedSearch || normalizeSearchValue(fee.studentName).includes(normalizedSearch));
-  }, [fees, searchTerm, students]);
+  }, [fees, searchTerm, students, view, selectedStudentId]);
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canWriteAcademyData || !academyPath || !editingFee || isPreviewMode) return;
+    if (!canWriteAcademyData || !academyPath || !editingFee || isPreviewMode || saving) return;
 
     const nextAmount = editingFee.amount;
+    if (form.paymentState === "partial" && (!Number.isFinite(Number(form.paidAmount)) || Number(form.paidAmount) <= 0 || Number(form.paidAmount) > nextAmount)) {
+      setFormError("Ingresá el total pagado hasta ahora: debe ser mayor a cero y no superar el total de la cuota.");
+      return;
+    }
     const nextPaidAmount =
       form.paymentState === "full"
         ? nextAmount
@@ -561,17 +568,27 @@ export function FeesPage() {
       dueDate: editingFee.dueDate
     });
 
-    await updateDoc(doc(db, `${academyPath}/fees`, editingFee.id), {
-      paidAmount: nextPaidAmount,
-      status: nextStatus,
-      updatedAt: serverTimestamp()
-    });
-
-    closeModal();
-    await loadData();
+    setSaving(true);
+    setFormError(null);
+    try {
+      await updateDoc(doc(db, `${academyPath}/fees`, editingFee.id), {
+        paidAmount: nextPaidAmount,
+        status: nextStatus,
+        updatedAt: serverTimestamp()
+      });
+      setSaving(false);
+      closeModal();
+      setNotice("Pago actualizado. El saldo de la cuota se recalculó automáticamente.");
+      try { await loadData(); } catch { setLoadError(true); }
+    } catch {
+      setFormError("No pudimos guardar el pago. Revisá tu conexión y volvé a intentar.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function openEditModal(fee: Fee) {
+    setNotice(null);
     setEditingFee(fee);
     setForm({
       paidAmount: fee.paidAmount > 0 && fee.paidAmount < fee.amount ? String(fee.paidAmount) : "",
@@ -582,6 +599,7 @@ export function FeesPage() {
   }
 
   function closeModal() {
+    if (saving) return;
     setEditingFee(null);
     setForm(emptyForm);
     setFormError(null);
@@ -594,18 +612,22 @@ export function FeesPage() {
 
   return (
     <>
-      <Panel title="Cuotas">
+      <Panel title="Cuotas y cobros" description="Buscá al alumno, elegí su cuota y tocá Registrar pago.">
+        {notice ? <p role="status" className="mb-4 rounded-brand border border-secondary/30 bg-secondary/10 p-3 text-sm text-secondary">{notice}</p> : null}
+        {loading ? <p role="status" className="mb-4 text-sm text-muted">Cargando cuotas…</p> : null}
+        {loadError ? <div role="alert" className="mb-4 rounded-brand border border-danger/40 p-3 text-sm"><p>No pudimos actualizar las cuotas. Los datos pueden estar incompletos.</p><button className="mt-2 min-h-11 text-primary underline" onClick={() => window.location.reload()}>Volver a intentar</button></div> : null}
         <div className="mb-4 rounded-brand border border-primary/30 bg-primary/10 p-4 text-sm">
-          <p className="font-semibold text-text">Las cuotas se generan desde las disciplinas asignadas a cada alumno.</p>
+          <p className="font-semibold text-text">Las cuotas se generan al entrar acá, según las actividades de cada alumno.</p>
           <p className="mt-1 text-muted">
-            Aqui gestionas total, entregado, saldo, vencimiento y seguimiento. El estado se actualiza solo segun lo que falta cobrar.
+            Para agregar un cobro, asignale una actividad al alumno desde <Link to="/app/students" className="text-primary underline">Alumnos</Link>. Registrar un pago deja constancia del dinero recibido; no realiza un débito ni una transferencia.
           </p>
         </div>
 
         <div className="mb-4 rounded-brand border border-primary/30 bg-primary/10 p-3 shadow-[0_0_0_1px_rgba(0,209,255,0.08)]">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Buscador de cuotas</p>
+          <label htmlFor="fee-search" className="mb-2 block text-sm font-medium text-primary">Buscar por nombre del alumno</label>
           <input
             type="search"
+            id="fee-search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar cuota por nombre y apellido"
@@ -613,7 +635,14 @@ export function FeesPage() {
           />
         </div>
 
-        {hasFees ? (
+        <div role="group" aria-label="Filtrar cuotas" className="mb-4 flex flex-wrap gap-2">
+          {([['pending', 'Por cobrar'], ['overdue', 'Vencidas'], ['paid', 'Pagadas'], ['all', 'Todas']] as const).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={view === value} onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set("view", value); return next; })} className={`min-h-11 rounded-brand border px-4 py-2 text-sm ${view === value ? "border-primary bg-primary/15 text-primary" : "border-slate-600 text-muted hover:text-text"}`}>{label}</button>
+          ))}
+        </div>
+        {selectedStudentId ? <p className="mb-4 text-sm text-muted">Mostrando cuotas de {students.find((student) => student.id === selectedStudentId)?.fullName ?? "un alumno"}. <button className="min-h-11 text-primary underline" onClick={() => setSearchParams((previous) => { const next = new URLSearchParams(previous); next.delete("student"); return next; })}>Ver todos los alumnos</button></p> : null}
+
+        {loading || loadError ? null : hasFees ? (
           <>
             <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
               <Summary label="Vencidas" value={stats.overdue} color="text-danger" />
@@ -623,7 +652,7 @@ export function FeesPage() {
             </div>
 
             <div className="mb-3 flex flex-wrap gap-3 text-xs text-muted">
-              <span>En seguimiento: {stats.visible}</span>
+              <span role="status">Cuotas que coinciden: {trackingRows.length}</span>
               <span>Total de cuotas: {stats.total}</span>
               <span>Orden: mas dias de mora primero</span>
             </div>
@@ -636,7 +665,7 @@ export function FeesPage() {
                   <p className="font-semibold text-text">{fee.studentName}</p>
                   <p className="break-words text-sm text-muted">{fee.disciplineName ?? fee.observation ?? fee.concept}</p>
                 </div>
-                <PriorityBadge daysLeft={fee.daysLeft} daysOverdue={fee.daysOverdue} />
+                <PriorityBadge balance={fee.balance} daysLeft={fee.daysLeft} daysOverdue={fee.daysOverdue} />
               </div>
 
               <div className="mt-3 grid gap-2 text-sm text-muted">
@@ -656,7 +685,7 @@ export function FeesPage() {
 
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <Summary label="Total" value={`$${fee.amount}`} color="text-primary" />
-                <Summary label="Entregado" value={`$${fee.paidAmount}`} color="text-secondary" />
+                <Summary label="Pagado" value={`$${fee.paidAmount}`} color="text-secondary" />
                 <Summary label="Saldo" value={`$${fee.balance}`} color="text-warning" />
               </div>
 
@@ -685,7 +714,7 @@ export function FeesPage() {
                   disabled={!canWriteAcademyData || isPreviewMode}
                   className="w-full rounded-brand bg-primary/15 px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-bg disabled:opacity-40"
                 >
-                  Registrar pago
+                  {fee.balance === 0 ? "Revisar pago" : "Registrar pago"}
                 </button>
               </div>
             </article>
@@ -694,7 +723,7 @@ export function FeesPage() {
             <p className="text-sm text-muted">
               {searchTerm.trim()
                 ? "No se encontraron cuotas para ese nombre o apellido."
-                : "No hay cuotas para seguir dentro de los proximos 15 dias."}
+                : "No hay cuotas en este filtro. Probá con Todas para ver el historial completo."}
             </p>
           )}
             </div>
@@ -707,7 +736,7 @@ export function FeesPage() {
                     <th className="w-[20%] px-2 py-2">Concepto</th>
                     <th className="w-[9%] px-2 py-2">Modalidad</th>
                     <th className="w-[8%] px-2 py-2">Total</th>
-                    <th className="w-[8%] px-2 py-2">Entregado</th>
+                    <th className="w-[8%] px-2 py-2">Pagado</th>
                     <th className="w-[8%] px-2 py-2">Saldo</th>
                     <th className="w-[9%] px-2 py-2">Vencimiento</th>
                     <th className="w-[7%] px-2 py-2">Estado</th>
@@ -720,7 +749,7 @@ export function FeesPage() {
                     return (
                       <tr key={fee.id} className="border-t border-slate-800">
                         <td className="px-2 py-3 align-top">
-                          <PriorityBadge daysLeft={fee.daysLeft} daysOverdue={fee.daysOverdue} />
+                          <PriorityBadge balance={fee.balance} daysLeft={fee.daysLeft} daysOverdue={fee.daysOverdue} />
                         </td>
                         <td className="px-2 py-3 align-top text-muted">{fee.studentName}</td>
                         <td className="px-2 py-3 align-top">
@@ -765,7 +794,7 @@ export function FeesPage() {
                             disabled={!canWriteAcademyData || isPreviewMode}
                             className="rounded-brand bg-primary/15 px-2 py-1 text-[11px] font-semibold text-primary transition hover:bg-primary hover:text-bg disabled:opacity-40"
                           >
-                            Registrar pago
+                            {fee.balance === 0 ? "Revisar pago" : "Registrar pago"}
                           </button>
                         </td>
                       </tr>
@@ -776,7 +805,7 @@ export function FeesPage() {
                       <td className="px-3 py-3 text-muted" colSpan={11}>
                         {searchTerm.trim()
                           ? "No se encontraron cuotas para ese nombre o apellido."
-                          : "No hay cuotas para seguir dentro de los proximos 15 dias."}
+                          : "No hay cuotas en este filtro. Probá con Todas para ver el historial completo."}
                       </td>
                     </tr>
                   )}
@@ -789,10 +818,10 @@ export function FeesPage() {
             title="Todavia no hay cuotas generadas"
             description={
               !hasStudents
-                ? "Primero crea al menos un alumno. Cuando empieces a cargar alumnos y sus disciplinas, aqui vas a poder seguir pagos, saldos y vencimientos."
+                ? "Entrá a Alumnos, agregá uno y elegí una actividad con precio. Después volvé acá para ver su cuota."
                 : !hasAssignedDisciplines
-                  ? "Todavia no hay disciplinas asignadas a alumnos activos. En cuanto asignes una disciplina con valor, las cuotas apareceran automaticamente aqui."
-                  : "Aun no se genero ninguna cuota visible. Revisa que los alumnos esten activos y que sus disciplinas tengan modalidad y valor configurados."
+                  ? "Asignale una actividad con precio a un alumno activo desde Alumnos y volvé acá."
+                  : "Revisá que el alumno esté activo y tenga una actividad con precio."
             }
           />
         )}
@@ -812,7 +841,7 @@ export function FeesPage() {
                   Registrar pago
                 </h2>
                 <p className="mt-1 text-xs text-muted">
-                  Marca si no pago, si pago parcial o si ya pago el total. El resumen se actualiza automaticamente.
+                  {students.find((student) => student.id === editingFee.studentId)?.fullName} · {editingFee.disciplineName ?? editingFee.concept}
                 </p>
               </div>
               <button
@@ -840,7 +869,7 @@ export function FeesPage() {
                     checked={form.paymentState === "none"}
                     onChange={() => setForm((prev) => ({ ...prev, paymentState: "none", paidAmount: "" }))}
                   />
-                  No pago
+                  Sin pagos registrados
                 </label>
                 <label className={`flex items-center gap-2 ${editingFee.partialAllowed ? "text-text" : "text-muted"}`}>
                   <input
@@ -871,7 +900,7 @@ export function FeesPage() {
 
               {form.paymentState === "partial" && (
                 <Field
-                  label="Monto abonado"
+                  label="Total pagado hasta ahora ($)"
                   type="number"
                   value={form.paidAmount}
                   onChange={(value) => setForm((prev) => ({ ...prev, paidAmount: value }))}
@@ -895,10 +924,10 @@ export function FeesPage() {
                   Cancelar
                 </button>
                 <button
-                  disabled={!canWriteAcademyData || isPreviewMode}
+                  disabled={!canWriteAcademyData || isPreviewMode || saving}
                   className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg disabled:opacity-40"
                 >
-                  Guardar cambios
+                  {saving ? "Guardando…" : "Guardar pago"}
                 </button>
               </div>
             </form>
@@ -954,7 +983,8 @@ function StatusBadge({ status }: { status: FeeStatus }) {
   );
 }
 
-function PriorityBadge({ daysLeft, daysOverdue }: { daysLeft: number; daysOverdue: number }) {
+function PriorityBadge({ balance, daysLeft, daysOverdue }: { balance: number; daysLeft: number; daysOverdue: number }) {
+  if (balance === 0) return <span className="rounded-brand bg-secondary/15 px-2 py-1 text-xs font-semibold text-secondary">Sin deuda</span>;
   if (daysOverdue > 0) {
     return <span className="rounded-brand bg-danger/15 px-2 py-1 text-xs font-semibold text-danger">{daysOverdue} dia{daysOverdue === 1 ? "" : "s"} de mora</span>;
   }

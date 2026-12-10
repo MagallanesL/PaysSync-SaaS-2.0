@@ -90,6 +90,7 @@ export default function App() {
             </AcademyOnly>
           }
         >
+          <Route index element={<Navigate to="/app/dashboard" replace />} />
           <Route path="dashboard" element={<AcademyDashboardPage />} />
           <Route path="students" element={<StudentsPage />} />
           <Route path="disciplinas" element={<DisciplinesPage />} />

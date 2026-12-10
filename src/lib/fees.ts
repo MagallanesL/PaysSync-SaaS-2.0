@@ -2,6 +2,14 @@ export type FeeCategory = "monthly_fee" | "enrollment" | "uniform" | "product" |
 export type FeePaymentMode = "monthly" | "one_time";
 export type FeeStatus = "pending" | "partial" | "paid" | "overdue";
 export type LateFeeType = "fixed" | "percent";
+export type FeeView = "pending" | "overdue" | "paid" | "all";
+
+export function matchesFeeView(fee: { balance: number; dueDate: string }, view: FeeView) {
+  if (view === "all") return true;
+  if (view === "paid") return fee.balance === 0;
+  if (view === "overdue") return fee.balance > 0 && diffDays(fee.dueDate) < 0;
+  return fee.balance > 0;
+}
 
 export interface AcademyBillingSettings {
   defaultDueDay: number;

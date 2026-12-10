@@ -2,6 +2,7 @@ import { collection, doc, getDoc, getDocs, serverTimestamp, updateDoc } from "fi
 import { httpsCallable } from "firebase/functions";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Panel } from "../../components/ui/Panel";
+import { GettingStartedSettings } from "../../components/app/GettingStartedSettings";
 import { useAuth } from "../../contexts/AuthContext";
 import { db, functions } from "../../lib/firebase";
 import {
@@ -307,6 +308,7 @@ export function SettingsPage() {
   return (
     <>
       <div className="grid gap-4">
+        <div id="help" className="scroll-mt-4"><GettingStartedSettings /></div>
         <Panel title="Configuracion del centro">
           <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
             <div className="grid gap-4">

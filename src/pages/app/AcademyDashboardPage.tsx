@@ -2,6 +2,8 @@ import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Panel } from "../../components/ui/Panel";
+import { QuickStartGuide } from "../../components/app/QuickStartGuide";
+import { useGettingStarted } from "../../components/app/common/useGettingStarted";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
 import {
@@ -16,7 +18,6 @@ import {
   resolveFeeStatus,
   type FeeStatus
 } from "../../lib/fees";
-import type { Academy } from "../../lib/types";
 
 interface Student {
   id: string;
@@ -53,26 +54,18 @@ function normalizeFee(data: Omit<Fee, "id" | "paidAmount" | "balance" | "status"
 }
 
 export function AcademyDashboardPage() {
-  const { membership, isPreviewMode, academyAccess } = useAuth();
+  const { membership, isPreviewMode, canWriteAcademyData } = useAuth();
+  const { enabled: showGettingStarted, setEnabled: setShowGettingStarted } = useGettingStarted();
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [activityCount, setActivityCount] = useState(0);
   const [students, setStudents] = useState<Student[]>([]);
   const [fees, setFees] = useState<Fee[]>([]);
-  const [academyInfo, setAcademyInfo] = useState<Pick<Academy, "name" | "plan" | "status" | "subscription" | "trial"> | null>(null);
 
   useEffect(() => {
     async function load() {
       if (isPreviewMode) {
-        setAcademyInfo({
-          name: "Centro Demo",
-          plan: "pro",
-          status: "active",
-          trial: { active: false },
-          subscription: {
-            billingStatus: "paid",
-            currentPeriod: "2026-04",
-            renewsAt: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000),
-            lastPaidAt: new Date()
-          }
-        });
+        setActivityCount(2);
         setStudents([
           { id: "student-1", fullName: "Ana Perez", status: "active" },
           { id: "student-2", fullName: "Bruno Diaz", status: "active" },
@@ -120,14 +113,13 @@ export function AcademyDashboardPage() {
       }
       if (!membership) return;
       const academyPath = `academies/${membership.academyId}`;
-      const [academySnap, studentsSnap, feesSnap] = await Promise.all([
+      const [academySnap, studentsSnap, feesSnap, disciplinesSnap] = await Promise.all([
         getDoc(doc(db, "academies", membership.academyId)),
         getDocs(collection(db, `${academyPath}/students`)),
-        getDocs(collection(db, `${academyPath}/fees`))
+        getDocs(collection(db, `${academyPath}/fees`)),
+        getDocs(collection(db, `${academyPath}/disciplines`))
       ]);
-      if (academySnap.exists()) {
-        setAcademyInfo(academySnap.data() as Pick<Academy, "name" | "plan" | "status" | "subscription" | "trial">);
-      }
+      setActivityCount(disciplinesSnap.docs.filter((item) => item.data().active).length);
       const billingSettings = normalizeAcademyBillingSettings(academySnap.exists() ? academySnap.data().billingSettings : undefined);
       setStudents(
         studentsSnap.docs.map((docSnap) => ({
@@ -146,7 +138,15 @@ export function AcademyDashboardPage() {
         })
       );
     }
-    void load();
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
+    void load().catch(() => {
+      if (!cancelled) setLoadError(true);
+    }).finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => { cancelled = true; };
   }, [isPreviewMode, membership]);
 
   const activeStudents = useMemo(() => students.filter((student) => student.status === "active"), [students]);
@@ -159,7 +159,7 @@ export function AcademyDashboardPage() {
     const overdueCount = activeFees.filter((fee) => fee.status === "overdue").length;
     const upcomingCount = activeFees.filter((fee) => {
       const daysLeft = diffDays(fee.dueDate);
-      return daysLeft >= 0 && daysLeft <= 15;
+      return fee.balance > 0 && daysLeft >= 0 && daysLeft <= 15;
     }).length;
 
     return {
@@ -181,106 +181,49 @@ export function AcademyDashboardPage() {
         daysLeft: diffDays(fee.dueDate),
         daysOverdue: getDaysOverdue(fee.dueDate)
       }))
-      .filter((fee) => fee.daysLeft <= 15)
+      .filter((fee) => fee.balance > 0 && fee.daysLeft <= 15)
       .sort((a, b) => compareFeePriority(a, b) || a.studentName.localeCompare(b.studentName, "es", { sensitivity: "base" }))
       .slice(0, 6);
   }, [fees, activeStudentIds, activeStudents]);
 
   const dashboardTitle = membership?.academyName ? `Resumen de ${membership.academyName}` : "Resumen del centro";
-  const subscriptionNotice = useMemo(() => {
-    if (!academyInfo) return null;
-    const renewsAt = academyInfo.subscription?.renewsAt;
-    const lastPaidAt = academyInfo.subscription?.lastPaidAt;
-    const renewsAtLabel = renewsAt ? formatDateValue(renewsAt) : null;
-    const lastPaidAtLabel = lastPaidAt ? formatDateValue(lastPaidAt) : null;
-
-    if (academyInfo.status === "trial") {
-      return {
-        title: "Version de prueba activa",
-        detail: "Todavia estas en prueba. Cuando pagues, el plan quedara activo por 1 mes y aqui veras la fecha de renovacion.",
-        tone: "warning" as const
-      };
-    }
-
-    if (academyAccess?.state === "grace_period") {
-      return {
-        title: "Estas en periodo de gracia",
-        detail: "La suscripcion vencio pero todavia puedes usar el centro durante 2 dias extra mientras renuevas.",
-        tone: "warning" as const
-      };
-    }
-
-    if (academyInfo.subscription?.pendingPlan) {
-      return {
-        title: "Pago en proceso",
-        detail: "Estamos esperando la confirmacion del pago para activar tu mes de suscripcion.",
-        tone: "warning" as const
-      };
-    }
-
-    if (academyInfo.subscription?.billingStatus === "paid" && renewsAtLabel) {
-      return {
-        title: "Plan activo por 1 mes",
-        detail: `Tu suscripcion esta vigente hasta el ${renewsAtLabel}.${lastPaidAtLabel ? ` Ultimo pago: ${lastPaidAtLabel}.` : ""}`,
-        tone: "ok" as const
-      };
-    }
-
-    return {
-      title: "Sin vigencia mensual confirmada",
-      detail: "Todavia no vemos una suscripcion mensual activa para este centro.",
-      tone: "warning" as const
-    };
-  }, [academyAccess, academyInfo]);
   const collectionRate =
     summary.totalCollected + summary.totalPending > 0
       ? Math.round((summary.totalCollected / (summary.totalCollected + summary.totalPending)) * 100)
       : 0;
 
+  if (loading) return <p role="status" className="rounded-brand bg-surface p-5 text-muted">Cargando el resumen de tu centro…</p>;
+  if (loadError) return <div role="alert" className="rounded-brand border border-danger/40 bg-surface p-5"><p>No pudimos cargar el resumen. Revisá tu conexión y volvé a intentar.</p><button onClick={() => window.location.reload()} className="mt-3 min-h-11 rounded-brand border border-primary px-4 text-primary">Volver a intentar</button></div>;
+
   return (
     <div className="grid gap-4">
+      {showGettingStarted && canWriteAcademyData && (activityCount === 0 || students.length === 0 || !fees.some((fee) => fee.paidAmount > 0)) ? (
+        <Panel title="Empezá por acá" description="Dejá tu centro listo para cobrar en tres pasos." action={<button type="button" onClick={() => setShowGettingStarted(false)} className="min-h-11 rounded-brand border border-slate-600 px-3 py-2 text-sm text-muted hover:text-text">Ocultar guía</button>}>
+          <QuickStartGuide completed={[activityCount > 0, students.length > 0, fees.some((fee) => fee.paidAmount > 0)]} />
+          <p className="mt-3 text-xs text-muted">Podés volver a habilitarla en <Link to="/app/settings#help" className="text-primary underline">Configuración → Ayuda y primeros pasos</Link>.</p>
+        </Panel>
+      ) : null}
       <Panel
         title={dashboardTitle}
-        action={
-          <div className="flex gap-2">
-            <Link
-              to="/app/fees"
-              className="rounded-brand border border-secondary/60 px-3 py-2 text-xs text-secondary hover:bg-secondary/10"
-            >
-              Gestionar cuotas
-            </Link>
-            <Link
-              to="/app/fees"
-              className="rounded-brand border border-warning/60 px-3 py-2 text-xs text-warning hover:bg-warning/10"
-            >
-              Gestionar cobros
-            </Link>
-          </div>
-        }
+        description="Consultá lo cobrado y lo que falta cobrar de tus alumnos activos. Los importes incluyen todas las cuotas cargadas."
+        action={<Link to="/app/fees?view=pending" className="inline-flex min-h-11 items-center justify-center rounded-brand bg-primary px-4 py-2 text-sm font-semibold text-bg">Ver cuotas por cobrar →</Link>}
       >
-        {subscriptionNotice ? (
-          <div className="mb-4 rounded-brand border border-slate-700 bg-bg px-4 py-3">
-            <p className={`text-sm font-semibold ${subscriptionNotice.tone === "ok" ? "text-secondary" : "text-warning"}`}>{subscriptionNotice.title}</p>
-            <p className="mt-1 text-sm text-muted">{subscriptionNotice.detail}</p>
-          </div>
-        ) : null}
-
         <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Stat title="Cobrado" value={`$${summary.totalCollected}`} color="text-secondary" />
-          <Stat title="Saldo pendiente" value={`$${summary.totalPending}`} color="text-warning" />
+          <Stat title="Cobrado" value={formatMoney(summary.totalCollected)} color="text-secondary" />
+          <Stat title="Saldo pendiente" value={formatMoney(summary.totalPending)} color="text-warning" />
           <Stat title="Alumnos activos" value={summary.students} color="text-primary" />
-          <Stat title="Cuotas cerradas" value={summary.paidCount} color="text-text" />
+          <Stat title="Cuotas pagadas" value={summary.paidCount} color="text-text" />
         </div>
 
         <div className="grid gap-3 lg:grid-cols-3">
-          <MiniCard label="Tasa cobrada" value={`${collectionRate}%`} tone="ok" />
-          <MiniCard label="Por vencer" value={`${summary.upcomingCount}`} tone={summary.upcomingCount > 0 ? "warning" : "ok"} />
+          <MiniCard label="Porcentaje cobrado" value={`${collectionRate}%`} tone="ok" />
+          <MiniCard label="Vencen en 15 días" value={`${summary.upcomingCount}`} tone={summary.upcomingCount > 0 ? "warning" : "ok"} />
           <MiniCard label="Vencidas" value={`${summary.overdueCount}`} tone={summary.overdueCount > 0 ? "danger" : "ok"} />
         </div>
       </Panel>
 
       <div className="grid gap-4">
-        <Panel title="Cuotas prioritarias">
+        <Panel title="Necesitan tu atención" description="Cuotas sin terminar de pagar, vencidas o que vencen en los próximos 15 días.">
           {priorityFees.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
@@ -288,10 +231,11 @@ export function AcademyDashboardPage() {
                   <tr>
                     <th className="px-3 py-2">Alumno</th>
                     <th className="px-3 py-2">Concepto</th>
-                    <th className="px-3 py-2">Entregado</th>
+                    <th className="px-3 py-2">Pagado</th>
                     <th className="px-3 py-2">Saldo</th>
                     <th className="px-3 py-2">Vencimiento</th>
                     <th className="px-3 py-2">Estado</th>
+                    <th className="px-3 py-2">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -299,19 +243,20 @@ export function AcademyDashboardPage() {
                     <tr key={fee.id} className="border-t border-slate-800">
                       <td className="px-3 py-3">{fee.studentName}</td>
                       <td className="px-3 py-3 text-muted">{fee.disciplineName ?? fee.concept ?? "Cuota"}</td>
-                      <td className="px-3 py-3 text-secondary">${fee.paidAmount}</td>
-                      <td className="px-3 py-3 font-semibold text-warning">${fee.balance}</td>
-                      <td className="px-3 py-3 text-muted">{fee.dueDate}</td>
+                      <td className="px-3 py-3 text-secondary">{formatMoney(fee.paidAmount)}</td>
+                      <td className="px-3 py-3 font-semibold text-warning">{formatMoney(fee.balance)}</td>
+                      <td className="px-3 py-3 text-muted">{new Date(`${fee.dueDate}T00:00:00`).toLocaleDateString("es-AR")}</td>
                       <td className="px-3 py-3">
                         <StatusBadge status={fee.status} daysLeft={fee.daysLeft} />
                       </td>
+                      <td className="px-3 py-3"><Link className="inline-flex min-h-11 items-center font-medium text-primary hover:underline" to={`/app/fees?view=pending&student=${encodeURIComponent(fee.studentId)}`}>Ver cuota →</Link></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <p className="text-sm text-muted">No hay cuotas urgentes para revisar dentro de los proximos 15 dias.</p>
+            <p className="text-sm text-muted">No hay cuotas pendientes que venzan en los próximos 15 días. Podés ver todas las cuotas en Cuotas y cobros.</p>
           )}
         </Panel>
       </div>
@@ -319,28 +264,8 @@ export function AcademyDashboardPage() {
   );
 }
 
-function formatDateValue(value: unknown) {
-  const millis =
-    typeof value === "object" && value !== null && "toMillis" in value && typeof value.toMillis === "function"
-      ? value.toMillis()
-      : value instanceof Date
-        ? value.getTime()
-        : typeof value === "number"
-          ? value
-          : typeof value === "object" &&
-              value !== null &&
-              "seconds" in value &&
-              typeof (value as { seconds?: unknown }).seconds === "number"
-            ? (value as { seconds: number }).seconds * 1000
-            : null;
-
-  if (!millis) return "Sin fecha";
-  return new Intl.DateTimeFormat("es-AR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric"
-  }).format(new Date(millis));
-}
+const moneyFormatter = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+function formatMoney(value: number) { return moneyFormatter.format(value); }
 
 function Stat({ title, value, color }: { title: string; value: number | string; color: string }) {
   return (

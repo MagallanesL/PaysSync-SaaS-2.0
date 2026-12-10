@@ -10,6 +10,8 @@ import {
   updateDoc
 } from "firebase/firestore";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { useDialog } from "../../components/app/common/useDialog";
 import { Panel } from "../../components/ui/Panel";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatBillingType, formatMembershipStatus } from "../../lib/display";
@@ -175,6 +177,10 @@ export function StudentsPage() {
   const [disciplines, setDisciplines] = useState<DisciplineOption[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const academyPath = membership ? `academies/${membership.academyId}` : null;
 
@@ -288,27 +294,24 @@ export function StudentsPage() {
   }
 
   useEffect(() => {
-    void loadStudents();
+    setLoading(true);
+    setLoadError(false);
+    void loadStudents().catch(() => setLoadError(true)).finally(() => setLoading(false));
   }, [academyPath, isPreviewMode]);
 
   const maxStudents = useMemo(() => getPlanLimit(platformConfig, plan), [plan, platformConfig]);
 
-  useEffect(() => {
-    if (!isModalOpen) return;
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") closeModal();
-    }
-
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [isModalOpen]);
+  useDialog(isModalOpen, "student-modal-title", closeModal);
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canWriteAcademyData || !academyPath || isPreviewMode) return;
+    if (!canWriteAcademyData || !academyPath || isPreviewMode || saving) return;
 
     setError(null);
+    if (!form.fullName.trim()) {
+      setError("Escribí el nombre del alumno para continuar.");
+      return;
+    }
     if (!editingId && maxStudents !== null && students.filter((student) => student.status === "active").length >= maxStudents) {
       setError(`Límite alcanzado para plan ${getPlanLabel(platformConfig, plan)}: ${maxStudents} alumnos activos.`);
       return;
@@ -326,7 +329,7 @@ export function StudentsPage() {
       }));
 
     const payload = {
-      fullName: form.fullName,
+      fullName: form.fullName.trim(),
       dni: form.dni.trim(),
       birthDate: form.birthDate,
       phone: form.phone,
@@ -338,17 +341,19 @@ export function StudentsPage() {
       updatedAt: serverTimestamp()
     };
 
-    if (editingId) {
-      await updateDoc(doc(db, `${academyPath}/students`, editingId), payload);
-    } else {
-      await addDoc(collection(db, `${academyPath}/students`), {
-        ...payload,
-        createdAt: serverTimestamp()
-      });
-    }
-
-    closeModal();
-    await loadStudents();
+    setSaving(true);
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, `${academyPath}/students`, editingId), payload);
+      } else {
+        await addDoc(collection(db, `${academyPath}/students`), { ...payload, createdAt: serverTimestamp() });
+      }
+      closeModal();
+      setNotice("Alumno guardado. Entrá a Cuotas y cobros para ver sus cuotas.");
+      try { await loadStudents(); } catch { setLoadError(true); }
+    } catch {
+      setError("No pudimos guardar al alumno. Revisá tu conexión y volvé a intentar.");
+    } finally { setSaving(false); }
   }
 
   async function handleToggleStatus(student: Student) {
@@ -393,6 +398,7 @@ export function StudentsPage() {
   }
 
   function closeModal() {
+    if (saving) return;
     setIsModalOpen(false);
     setEditingId(null);
     setForm(emptyForm);
@@ -401,7 +407,7 @@ export function StudentsPage() {
 
   function handleExportExcel() {
     const rows = getStudentExportRows(students);
-    const headers = ["Apellido", "Nombre", "DNI", "Fecha de nacimiento", "Disciplina"];
+    const headers = ["Apellido", "Nombre", "DNI", "Fecha de nacimiento", "Actividad"];
     const csv = [
       headers.join(";"),
       ...rows.map((row) =>
@@ -457,7 +463,7 @@ export function StudentsPage() {
           <th>Nombre</th>
           <th>DNI</th>
           <th>Fecha de nacimiento</th>
-          <th>Disciplina</th>
+          <th>Actividad</th>
         </tr>
       </thead>
       <tbody>
@@ -485,6 +491,7 @@ export function StudentsPage() {
     <>
       <Panel
         title="Alumnos"
+        description="Agregá a cada alumno y elegí las actividades que realiza. Podés completar sus otros datos más adelante."
         action={
           <div className="flex flex-wrap justify-end gap-2">
             <button
@@ -506,18 +513,22 @@ export function StudentsPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              disabled={!canWriteAcademyData || isPreviewMode}
+              disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
               className="rounded-brand bg-primary px-3 py-2 text-xs font-semibold text-bg disabled:opacity-40"
             >
-              Crear alumno
+              Agregar alumno
             </button>
           </div>
         }
       >
+        {notice ? <p role="status" className="mb-4 rounded-brand border border-secondary/30 bg-secondary/10 p-3 text-sm text-secondary">{notice} <Link to="/app/fees" className="underline">Ver cuotas →</Link></p> : null}
+        {loading ? <p role="status" className="mb-4 text-sm text-muted">Cargando alumnos…</p> : null}
+        {loadError ? <p role="alert" className="mb-4 text-sm text-danger">No pudimos cargar los alumnos. Revisá tu conexión y recargá la página.</p> : null}
         <div className="mb-3 rounded-brand border border-primary/30 bg-primary/10 p-3 shadow-[0_0_0_1px_rgba(0,209,255,0.08)]">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Buscador de alumnos</p>
+          <label htmlFor="student-search" className="mb-2 block text-sm font-medium text-primary">Buscar por nombre del alumno</label>
           <input
             type="search"
+            id="student-search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar alumno por nombre y apellido"
@@ -527,7 +538,7 @@ export function StudentsPage() {
         <p className="mb-3 text-xs text-muted">
           Plan actual: <span className="uppercase text-primary">{getPlanLabel(platformConfig, plan)}</span> | Límite: {maxStudents ?? "Ilimitado"} | Activos: {activeStudents} | Total: {students.length}
         </p>
-        {hasFilteredStudents ? (
+        {loading || loadError ? null : hasFilteredStudents ? (
           <>
             <div className="space-y-3 md:hidden">
               {filteredStudents.map((student) => (
@@ -543,7 +554,7 @@ export function StudentsPage() {
                     <button
                       type="button"
                       onClick={() => void handleToggleStatus(student)}
-                      disabled={!canWriteAcademyData || isPreviewMode}
+                      disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                       className={`shrink-0 rounded-brand px-2 py-1 text-xs font-semibold transition disabled:opacity-40 ${
                         student.status === "active"
                           ? "bg-secondary/15 text-secondary hover:bg-secondary/25"
@@ -566,7 +577,7 @@ export function StudentsPage() {
                   <div className="mt-4">
                     <button
                       type="button"
-                      disabled={!canWriteAcademyData || isPreviewMode}
+                      disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                       onClick={() => onEdit(student)}
                       className="w-full rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                     >
@@ -620,7 +631,7 @@ export function StudentsPage() {
                         <button
                           type="button"
                           onClick={() => void handleToggleStatus(student)}
-                          disabled={!canWriteAcademyData || isPreviewMode}
+                          disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                           className={`rounded-brand px-2 py-1 text-xs font-semibold transition disabled:opacity-40 ${
                             student.status === "active"
                               ? "bg-secondary/15 text-secondary hover:bg-secondary/25"
@@ -633,7 +644,7 @@ export function StudentsPage() {
                       <td className="px-3 py-3">
                         <button
                           type="button"
-                          disabled={!canWriteAcademyData || isPreviewMode}
+                          disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                           onClick={() => onEdit(student)}
                           className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                         >
@@ -653,8 +664,8 @@ export function StudentsPage() {
           />
         ) : (
           <EmptyState
-            title="Todavía no hay alumnos cargados"
-            description="Cuando crees tu primer alumno, aqui vas a ver su contacto, urgencias, disciplinas y estado sin que la pantalla se sienta vacia."
+            title="Agregá tu primer alumno"
+            description="Tocá Agregar alumno, escribí su nombre y elegí las actividades que realiza."
           />
         )}
       </Panel>
@@ -673,7 +684,7 @@ export function StudentsPage() {
                   {editingId ? "Editar alumno" : "Nuevo alumno"}
                 </h2>
                 <p className="mt-1 text-xs text-muted">
-                  Completa los datos sin perder de vista el listado principal.
+                  Completá el nombre y elegí sus actividades. Los demás datos son opcionales.
                 </p>
               </div>
               <button
@@ -693,60 +704,57 @@ export function StudentsPage() {
                   value={form.fullName}
                   onChange={(value) => setForm((prev) => ({ ...prev, fullName: value }))}
                 />
-                <Field
-                  label="DNI"
-                  value={form.dni}
-                  onChange={(value) => setForm((prev) => ({ ...prev, dni: value }))}
-                />
+                <Field label="Teléfono (opcional)" type="tel" required={false} value={form.phone} onChange={(value) => setForm((prev) => ({ ...prev, phone: value }))} />
               </div>
 
-              <div className="grid gap-3 md:grid-cols-2">
-                <label className="grid gap-1">
-                  Fecha de nacimiento
-                  <div className="flex items-center gap-3 rounded-brand border border-slate-600 bg-bg px-3 py-2">
-                    <input
-                      type="date"
-                      value={form.birthDate}
-                      onChange={(e) => setForm((prev) => ({ ...prev, birthDate: e.target.value }))}
-                      className="min-w-0 flex-1 bg-transparent outline-none"
-                    />
-                    <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-                      Edad: {formatAgeLabel(form.birthDate)}
-                    </span>
-                  </div>
-                </label>
-                <Field
-                  label="Teléfono del alumno"
-                  value={form.phone}
-                  onChange={(value) => setForm((prev) => ({ ...prev, phone: value }))}
-                  required={false}
-                />
-              </div>
+              <details className="rounded-brand border border-slate-700 p-3">
+                <summary className="cursor-pointer text-sm text-primary">Más datos del alumno (opcional)</summary>
+                <div className="mt-4 grid gap-4">
+                <Field label="DNI (opcional)" required={false} value={form.dni} onChange={(value) => setForm((prev) => ({ ...prev, dni: value }))} />
+                <div className="grid gap-3 md:grid-cols-2">
+                  <label className="grid gap-1">
+                    Fecha de nacimiento
+                    <div className="flex items-center gap-3 rounded-brand border border-slate-600 bg-bg px-3 py-2">
+                      <input
+                        type="date"
+                        value={form.birthDate}
+                        onChange={(e) => setForm((prev) => ({ ...prev, birthDate: e.target.value }))}
+                        className="min-w-0 flex-1 bg-transparent outline-none"
+                      />
+                      <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+                        Edad: {formatAgeLabel(form.birthDate)}
+                      </span>
+                    </div>
+                  </label>
+                </div>
 
-              <SectionTitle title="Datos de urgencia" />
-              <div className="grid gap-3 md:grid-cols-2">
-                <Field
-                  label="Nombre del contacto"
-                  value={form.emergencyContactName}
-                  onChange={(value) => setForm((prev) => ({ ...prev, emergencyContactName: value }))}
-                  required={false}
-                />
-                <Field
-                  label="Teléfono de contacto"
-                  value={form.contactPhone}
-                  onChange={(value) => setForm((prev) => ({ ...prev, contactPhone: value }))}
-                  required={false}
-                />
-              </div>
+                <SectionTitle title="Datos de urgencia" />
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Field
+                    label="Nombre del contacto"
+                    value={form.emergencyContactName}
+                    onChange={(value) => setForm((prev) => ({ ...prev, emergencyContactName: value }))}
+                    required={false}
+                  />
+                  <Field
+                    label="Teléfono de contacto"
+                    value={form.contactPhone}
+                    onChange={(value) => setForm((prev) => ({ ...prev, contactPhone: value }))}
+                    required={false}
+                  />
+                </div>
 
-              <TextArea
-                label="Alergias"
-                value={form.allergies}
-                onChange={(value) => setForm((prev) => ({ ...prev, allergies: value }))}
-                placeholder="Ej: alergia al mani, asma, requiere medicacion, etc."
-              />
+                <TextArea
+                  label="Alergias"
+                  value={form.allergies}
+                  onChange={(value) => setForm((prev) => ({ ...prev, allergies: value }))}
+                  placeholder="Ej: alergia al mani, asma, requiere medicacion, etc."
+                />
+                </div>
+              </details>
 
-              <SectionTitle title="Disciplinas" />
+              <SectionTitle title="¿Qué actividades realiza?" />
+              <p className="-mt-2 text-xs text-muted">Elegí una o más. Sus cuotas se generan cuando entrás a Cuotas y cobros.</p>
               <div className="grid gap-2 rounded-brand border border-slate-700 bg-bg p-3">
                 {disciplines.filter((discipline) => discipline.active).length > 0 ? (
                   disciplines
@@ -781,11 +789,11 @@ export function StudentsPage() {
                       </label>
                     ))
                 ) : (
-                  <p className="text-xs text-muted">Primero crea disciplinas en el módulo Disciplinas.</p>
+                  <p className="text-sm text-muted">Primero necesitás una actividad con su precio. <Link to="/app/disciplinas" className="text-primary underline">Ir a crear una actividad →</Link></p>
                 )}
               </div>
 
-              {error && <p className="text-xs text-danger">{error}</p>}
+              {error && <p role="alert" className="text-sm text-danger">{error}</p>}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -795,10 +803,10 @@ export function StudentsPage() {
                   Cancelar
                 </button>
                 <button
-                  disabled={!canWriteAcademyData || isPreviewMode}
+                  disabled={!canWriteAcademyData || isPreviewMode || saving}
                   className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg disabled:opacity-40"
                 >
-                  {editingId ? "Guardar cambios" : "Crear alumno"}
+                  {saving ? "Guardando…" : editingId ? "Guardar cambios" : "Guardar alumno"}
                 </button>
               </div>
             </form>

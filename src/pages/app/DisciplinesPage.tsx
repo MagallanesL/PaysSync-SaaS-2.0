@@ -9,6 +9,7 @@ import {
   updateDoc
 } from "firebase/firestore";
 import { useEffect, useState, type FormEvent } from "react";
+import { useDialog } from "../../components/app/common/useDialog";
 import { Panel } from "../../components/ui/Panel";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
@@ -35,7 +36,7 @@ interface DisciplineFormState {
 }
 
 const categoryLabels: Record<FeeCategory, string> = {
-  monthly_fee: "Disciplina mensual",
+  monthly_fee: "Clase o actividad",
   enrollment: "Matricula",
   exam: "Examen",
   product: "Producto",
@@ -44,8 +45,8 @@ const categoryLabels: Record<FeeCategory, string> = {
 };
 
 const paymentModeLabels: Record<FeePaymentMode, string> = {
-  monthly: "Mensual automatica",
-  one_time: "Cargo unico"
+  monthly: "Todos los meses",
+  one_time: "Una sola vez"
 };
 
 const emptyForm: DisciplineFormState = {
@@ -71,6 +72,11 @@ export function DisciplinesPage() {
   const [form, setForm] = useState<DisciplineFormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   async function loadDisciplines() {
     if (isPreviewMode) {
@@ -107,23 +113,21 @@ export function DisciplinesPage() {
   }
 
   useEffect(() => {
-    void loadDisciplines();
+    setLoading(true);
+    setLoadError(false);
+    void loadDisciplines().catch(() => setLoadError(true)).finally(() => setLoading(false));
   }, [academyPath, isPreviewMode]);
 
-  useEffect(() => {
-    if (!isModalOpen) return;
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") closeModal();
-    }
-
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [isModalOpen]);
+  useDialog(isModalOpen, "discipline-modal-title", closeModal);
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!academyPath || !canWriteAcademyData || isPreviewMode) return;
+    if (!academyPath || !canWriteAcademyData || isPreviewMode || saving) return;
+    setError(null);
+    if (!form.name.trim() || !form.price.trim() || !Number.isFinite(Number(form.price)) || Number(form.price) < 0) {
+      setError("Completá el nombre y un precio válido de cero o más.");
+      return;
+    }
 
     const payload = {
       name: form.name.trim(),
@@ -136,17 +140,19 @@ export function DisciplinesPage() {
       updatedAt: serverTimestamp()
     };
 
-    if (editingId) {
-      await updateDoc(doc(db, `${academyPath}/disciplines`, editingId), payload);
-    } else {
-      await addDoc(collection(db, `${academyPath}/disciplines`), {
-        ...payload,
-        createdAt: serverTimestamp()
-      });
-    }
-
-    closeModal();
-    await loadDisciplines();
+    setSaving(true);
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, `${academyPath}/disciplines`, editingId), payload);
+      } else {
+        await addDoc(collection(db, `${academyPath}/disciplines`), { ...payload, createdAt: serverTimestamp() });
+      }
+      closeModal();
+      setNotice("Actividad guardada. Ya podés asignársela a un alumno desde Alumnos.");
+      try { await loadDisciplines(); } catch { setLoadError(true); }
+    } catch {
+      setError("No pudimos guardar la actividad. Revisá tu conexión y volvé a intentar.");
+    } finally { setSaving(false); }
   }
 
   async function handleToggleStatus(discipline: Discipline) {
@@ -168,12 +174,16 @@ export function DisciplinesPage() {
   }
 
   function openCreateModal() {
+    setError(null);
+    setNotice(null);
     setEditingId(null);
     setForm(emptyForm);
     setIsModalOpen(true);
   }
 
   function handleEdit(discipline: Discipline) {
+    setError(null);
+    setNotice(null);
     setEditingId(discipline.id);
     setForm({
       name: discipline.name,
@@ -187,6 +197,7 @@ export function DisciplinesPage() {
   }
 
   function closeModal() {
+    if (saving) return;
     setEditingId(null);
     setForm(emptyForm);
     setIsModalOpen(false);
@@ -197,19 +208,23 @@ export function DisciplinesPage() {
   return (
     <>
       <Panel
-        title="Disciplinas y servicios"
+        title="Actividades y precios"
+        description="Creá lo que ofrecés: una clase, una matrícula, un examen o un producto. Después se lo asignás a cada alumno."
         action={
           <button
             type="button"
             onClick={openCreateModal}
-            disabled={!canWriteAcademyData || isPreviewMode}
+            disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
             className="rounded-brand bg-primary px-3 py-2 text-xs font-semibold text-bg disabled:opacity-40"
           >
-            Crear disciplina
+            Agregar actividad
           </button>
         }
       >
-        {hasDisciplines ? (
+        {notice ? <p role="status" className="mb-4 rounded-brand border border-secondary/30 bg-secondary/10 p-3 text-sm text-secondary">{notice}</p> : null}
+        {loading ? <p role="status" className="mb-4 text-sm text-muted">Cargando actividades…</p> : null}
+        {loadError ? <p role="alert" className="mb-4 text-sm text-danger">No pudimos cargar las actividades. Revisá tu conexión y recargá la página.</p> : null}
+        {loading || loadError ? null : hasDisciplines ? (
           <>
             <div className="space-y-3 md:hidden">
               {disciplines.map((discipline) => (
@@ -225,7 +240,7 @@ export function DisciplinesPage() {
                     <button
                       type="button"
                       onClick={() => void handleToggleStatus(discipline)}
-                      disabled={!canWriteAcademyData || isPreviewMode}
+                      disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                       className={`shrink-0 rounded-brand px-2 py-1 text-xs font-semibold transition disabled:opacity-40 ${
                         discipline.active
                           ? "bg-secondary/15 text-secondary hover:bg-secondary/25"
@@ -249,7 +264,7 @@ export function DisciplinesPage() {
                     <button
                       type="button"
                       onClick={() => handleEdit(discipline)}
-                      disabled={!canWriteAcademyData || isPreviewMode}
+                      disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                       className="w-full rounded-brand border border-slate-600 px-3 py-2 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                     >
                       Editar
@@ -285,7 +300,7 @@ export function DisciplinesPage() {
                         <button
                           type="button"
                           onClick={() => void handleToggleStatus(discipline)}
-                          disabled={!canWriteAcademyData || isPreviewMode}
+                          disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                           className={`rounded-brand px-2 py-1 text-xs font-semibold transition disabled:opacity-40 ${
                             discipline.active
                               ? "bg-secondary/15 text-secondary hover:bg-secondary/25"
@@ -299,7 +314,7 @@ export function DisciplinesPage() {
                         <button
                           type="button"
                           onClick={() => handleEdit(discipline)}
-                          disabled={!canWriteAcademyData || isPreviewMode}
+                          disabled={!canWriteAcademyData || isPreviewMode || loading || loadError}
                           className="rounded-brand border border-slate-600 px-2 py-1 text-xs text-muted hover:border-primary hover:text-primary disabled:opacity-40"
                         >
                           Editar
@@ -313,8 +328,8 @@ export function DisciplinesPage() {
           </>
         ) : (
           <EmptyState
-            title="Todavia no hay disciplinas o servicios"
-            description="Crea una disciplina con su valor y modalidad de cobro. Cuando la tengas, aqui vas a ver el listado limpio y listo para asignar a alumnos."
+            title="Agregá tu primera actividad"
+            description="Tocá Agregar actividad, escribí su nombre y precio, y elegí cada cuánto se cobra."
           />
         )}
       </Panel>
@@ -330,10 +345,10 @@ export function DisciplinesPage() {
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2 id="discipline-modal-title" className="font-display text-lg text-text">
-                  {editingId ? "Editar disciplina" : "Nueva disciplina"}
+                  {editingId ? "Editar actividad" : "Nueva actividad"}
                 </h2>
                 <p className="mt-1 text-xs text-muted">
-                  Completa los datos sin perder de vista el listado principal.
+                  Indicá el nombre, el precio y cada cuánto se cobra.
                 </p>
               </div>
               <button
@@ -348,7 +363,7 @@ export function DisciplinesPage() {
             <form onSubmit={(event) => void handleSave(event)} className="grid gap-3 text-sm">
               <Field label="Nombre" value={form.name} onChange={(value) => setForm((prev) => ({ ...prev, name: value }))} />
               <label className="grid gap-1">
-                Categoria
+                ¿Qué vas a cobrar?
                 <select
                   value={form.billingType}
                   onChange={(event) =>
@@ -364,7 +379,7 @@ export function DisciplinesPage() {
                 </select>
               </label>
               <label className="grid gap-1">
-                Modalidad
+                ¿Cada cuánto se cobra?
                 <select
                   value={form.paymentMode}
                   onChange={(event) =>
@@ -380,7 +395,7 @@ export function DisciplinesPage() {
                 </select>
               </label>
               <Field
-                label="Valor base"
+                label="Precio en pesos ($)"
                 type="number"
                 value={form.price}
                 onChange={(value) => setForm((prev) => ({ ...prev, price: value }))}
@@ -407,6 +422,7 @@ export function DisciplinesPage() {
                   </p>
                 </div>
               )}
+              {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -416,10 +432,10 @@ export function DisciplinesPage() {
                   Cancelar
                 </button>
                 <button
-                  disabled={!canWriteAcademyData || isPreviewMode}
+                  disabled={!canWriteAcademyData || isPreviewMode || saving}
                   className="rounded-brand bg-primary px-3 py-2 font-semibold text-bg disabled:opacity-40"
                 >
-                  {editingId ? "Guardar cambios" : "Crear disciplina"}
+                  {saving ? "Guardando…" : editingId ? "Guardar cambios" : "Guardar actividad"}
                 </button>
               </div>
             </form>

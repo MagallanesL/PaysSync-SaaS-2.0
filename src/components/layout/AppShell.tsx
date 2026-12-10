@@ -7,11 +7,11 @@ import { db } from "../../lib/firebase";
 import type { Academy } from "../../lib/types";
 
 const navItems = [
-  { to: "/app/dashboard", label: "Resumen" },
-  { to: "/app/students", label: "Alumnos" },
-  { to: "/app/disciplinas", label: "Disciplinas" },
-  { to: "/app/fees", label: "Cuotas" },
-  { to: "/app/settings", label: "Configuracion" }
+  { to: "/app/dashboard", label: "Inicio", detail: "Tu resumen y próximos pasos" },
+  { to: "/app/students", label: "Alumnos", detail: "Personas y sus actividades" },
+  { to: "/app/disciplinas", label: "Actividades", detail: "Clases, servicios y precios" },
+  { to: "/app/fees", label: "Cuotas y cobros", detail: "Quién pagó y quién debe" },
+  { to: "/app/settings", label: "Configuración", detail: "Datos del centro y tu plan" }
 ];
 
 type AcademyShellInfo = Pick<Academy, "status" | "subscription">;
@@ -64,7 +64,7 @@ export function AppShell() {
       setAcademyInfo(academySnap.data() as AcademyShellInfo);
     }
 
-    void loadAcademyInfo();
+    void loadAcademyInfo().catch(() => setAcademyInfo(null));
   }, [membership]);
 
   const subscriptionBadge = useMemo(() => {
@@ -113,6 +113,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#0B0F1A] text-[#F5F7FB]">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-brand focus:bg-primary focus:p-3 focus:text-bg">Ir al contenido</a>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-3 py-3 sm:px-4 md:gap-4 md:px-6 md:py-4 md:flex-row">
         <aside className="rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#121A2B] p-3 shadow-soft md:w-64 md:shrink-0 md:p-4">
           <div className="flex items-center justify-between gap-3 md:block">
@@ -128,7 +129,7 @@ export function AppShell() {
             </button>
           </div>
 
-          <nav className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:mt-5 md:grid-cols-1 md:gap-2">
+          <nav aria-label="Menú principal" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:mt-5 md:grid-cols-1 md:gap-2">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -141,13 +142,16 @@ export function AppShell() {
                   }`
                 }
               >
-                {item.label}
+                <span>
+                  <span className="block font-medium">{item.label}</span>
+                  <span className="mt-1 hidden text-xs text-[#9FB0D0] md:block">{item.detail}</span>
+                </span>
               </NavLink>
             ))}
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
           <header className="mb-3 flex flex-col gap-3 rounded-brand border border-[rgba(0,209,255,0.15)] bg-[#121A2B] px-4 py-3 shadow-soft sm:flex-row sm:items-center sm:justify-between md:mb-4">
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.24em] text-[#9FB0D0]">{membership?.academyName ?? "Centro"}</p>
@@ -155,9 +159,8 @@ export function AppShell() {
                 {profile?.displayName} | <span className="uppercase text-[#00D1FF]">{formatAcademyRole(membership?.role ?? "viewer")}</span>
               </p>
               {subscriptionBadge ? (
-                <div className={`mt-3 inline-flex max-w-full flex-col rounded-brand border px-3 py-2 text-left ${subscriptionBadge.className}`}>
-                  <span className="text-xs font-semibold uppercase tracking-[0.18em]">{subscriptionBadge.label}</span>
-                  <span className="mt-1 text-xs text-[#C9D3EA]">{subscriptionBadge.detail}</span>
+                <div title={subscriptionBadge.detail} className={`mt-2 inline-flex max-w-full rounded-brand border px-3 py-1 text-left ${subscriptionBadge.className}`}>
+                  <span className="text-xs font-semibold">{subscriptionBadge.label}</span>
                 </div>
               ) : null}
             </div>
@@ -165,9 +168,10 @@ export function AppShell() {
               onClick={() => void logout()}
               className="hidden rounded-brand border border-[rgba(0,209,255,0.15)] px-3 py-2 text-xs text-[#9FB0D0] transition hover:border-[#00D1FF] hover:text-[#00D1FF] sm:w-auto md:inline-flex"
             >
-              Cerrar sesion
+              Cerrar sesión
             </button>
           </header>
+          {membership?.role === "viewer" ? <p role="status" className="mb-4 rounded-brand border border-slate-700 px-4 py-3 text-sm text-muted">Tu acceso es de solo lectura. Podés consultar los datos; para cambiarlos, pedile ayuda al administrador del centro.</p> : null}
           <Outlet />
         </main>
       </div>
